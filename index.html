@@ -1,11 +1,1040 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dernier camp</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Dernier Camp</title>
+<meta name="claude:search" content="Jeu de cartes de survie dans l'esprit de Stacklands mêlé au Loup-Garou de Thiercelieux. On empile des cartes de villageois sur des arbres, rochers, la forêt ou le bourg pour récolter, construire et nourrir le village, pendant que des loups-garous cachés parmi les nouveaux venus attaquent la nuit. Après chaque victime, il faut envoyer un suspect au bûcher. Plateau nocturne vert sombre avec des cartes en parchemin, pensé pour téléphone, avec un grand terrain qu'on déplace et qu'on zoome.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#121a16;--board:#22301f;--card:#efe3c8;--ink:#2a2118;--txt:#efe6d2;--mut:#a9b5a2;--acc:#c8402e;--gold:#e0b04a;--line:#3a4a37}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--txt);font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2{font-family:"IM Fell English SC",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-  <h1>Dernier camp</h1>
+
+<style>
+#hud{padding:8px max(12px,env(safe-area-inset-left)) 6px;background:#0d1410;border-bottom:1px solid var(--line)}
+#hud .r{display:flex;align-items:center;gap:10px}
+#hud h1{font-size:24px;white-space:nowrap}
+#tbar{flex:1;height:10px;border-radius:5px;background:#2b3a2c;overflow:hidden}
+#tbar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#e8c66a,#c8402e)}
+#hud .hb{width:44px;height:36px;border-radius:8px;border:1px solid var(--line);background:#1c271f;font-weight:800}
+#hud .hb.on{background:var(--gold);color:#1a140c}
+#chips{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:15px;color:var(--mut)}
+#chips span b{color:var(--txt)}
+#chips .bad b{color:#ff8a76}
+</style>
+<header id="hud">
+  <div class="r">
+    <h1 id="day">Jour 1</h1>
+    <div id="tbar"><b></b></div>
+    <button class="hb" id="bPause" aria-label="Pause">⏸</button>
+    <button class="hb" id="bSpeed" aria-label="Vitesse">×1</button>
+  </div>
+  <div id="chips">
+    <span>Habitants <b id="cPop">2</b></span>
+    <span id="chFood">Nourriture <b id="cFood">0</b></span>
+    <span>Moral <b id="cMor">50</b></span>
+    <span>Pièces <b id="cCoin">0</b></span>
+    <span id="chSea">Saison <b id="cSea">-</b></span>
+    <span id="chMoon">Pleine lune <b id="cMoon">-</b></span>
+  </div>
+</header>
+
+<style>
+#board{position:relative;flex:1;overflow:hidden;touch-action:none;background:#0c130f}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:28px;box-shadow:0 0 0 3px #2c3b2a,0 0 60px #000;background:
+ radial-gradient(circle at 50% 45%,#3a4d31 0%,transparent 30%),
+ radial-gradient(circle at 18% 80%,#2b3c25 0,transparent 22%),
+ radial-gradient(circle at 82% 20%,#2b3c25 0,transparent 20%),
+ var(--board)}
+#world{transition:background-color 2s}
+#world::after{content:'';position:absolute;inset:0;border-radius:28px;pointer-events:none;opacity:0;transition:opacity 2s;background:radial-gradient(circle,#fff 0 1.5px,transparent 2.5px) 0 0/34px 34px,radial-gradient(circle,#fff 0 1px,transparent 2px) 17px 13px/46px 46px}
+#world.snow::after{opacity:.22}
+#zoom{position:absolute;left:10px;bottom:10px;z-index:3800;display:flex;flex-direction:column;gap:6px}
+#zoom button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#0d1410e0;font-size:24px;font-weight:800;line-height:1}
+#dusk{position:absolute;inset:0;pointer-events:none;background:#0a1028;opacity:0;z-index:4000}
+.c{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);border-radius:9px;background:var(--card);color:var(--ink);border:2px solid #9b8158;box-shadow:0 2px 0 #0006,0 6px 12px #0005;display:flex;flex-direction:column;align-items:center;touch-action:none;will-change:transform;overflow:hidden}
+.c .h{width:100%;font-size:11px;font-weight:800;line-height:1.15;text-align:center;padding:3px 2px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--hd,#6b4f2a)}
+.c .i{font-size:calc(var(--cw)*.42);line-height:1;margin:auto 0;display:flex;justify-content:center}
+.c .i img{width:calc(var(--cw)*.78);height:calc(var(--ch)*.52);object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.c .s{font-size:12px;font-weight:700;line-height:1;padding-bottom:9px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.c .fr{position:absolute;left:6px;right:6px;bottom:3px;height:4px;border-radius:2px;background:#0002}
+.c .fr b{display:block;height:100%;border-radius:2px;background:#5d8f34}
+.c .bd{position:absolute;right:3px;top:19px;font-size:13px;line-height:1.1;display:flex;flex-direction:column;align-items:flex-end}
+.c.wolf{border-color:#8b1e1e}
+.c.drag{box-shadow:0 10px 24px #000a}
+.pb{position:absolute;left:0;top:0;height:16px;border-radius:8px;background:#0d1410e6;border:1px solid #e0b04a;overflow:hidden;z-index:3900;pointer-events:none}
+.pb b{position:absolute;inset:0 auto 0 0;background:#e0b04a66}
+.pb span{position:relative;display:block;font-size:11px;font-weight:800;line-height:14px;text-align:center;color:#fff;white-space:nowrap}
+#trash{position:absolute;right:10px;bottom:10px;width:64px;height:64px;border-radius:14px;border:2px dashed #ffffff44;display:grid;place-items:center;text-align:center;font-size:12px;color:var(--mut);z-index:3800;background:#0003}
+#trash.on{border-color:var(--acc);color:#fff;background:#c8402e55}
+#warn{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:3950;background:#8b1e1e;color:#fff;font-weight:800;font-size:14px;padding:6px 12px;border-radius:20px;box-shadow:0 4px 12px #0008;display:none;white-space:nowrap;pointer-events:none}
+#toast{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);z-index:4100;max-width:88%;background:#0d1410f0;border:1px solid var(--gold);padding:8px 14px;border-radius:10px;font-size:15px;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.on{opacity:1}
+</style>
+<main id="board">
+  <div id="world"></div>
+  <div id="zoom"><button id="zIn" aria-label="Zoomer">+</button><button id="zOut" aria-label="Dézoomer">−</button></div>
+  <div id="dusk"></div>
+  <div id="warn">Le village doit envoyer quelqu'un au bûcher avant la nuit</div>
+  <div id="trash">Jeter</div>
+  <div id="toast"></div>
+</main>
+
+<style>
+#bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px max(10px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-bottom));background:#0d1410;border-top:1px solid var(--line)}
+#bar button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#1c271f;font-weight:700;font-size:15px}
+#modal{position:fixed;inset:0;z-index:9000;background:#000a;display:none;align-items:flex-end;justify-content:center}
+#modal.on{display:flex}
+#mbox{width:min(560px,100%);max-height:85%;overflow:auto;background:#efe3c8;color:#2a2118;border-radius:18px 18px 0 0;padding:20px 18px max(18px,env(safe-area-inset-bottom));box-shadow:0 -10px 30px #0008}
+#mbox h2{font-size:30px;margin-bottom:10px;color:#3b2a18}
+#mbox p{margin:0 0 8px}
+#mbox .log p{border-bottom:1px solid #0001;padding:4px 0;margin:0}
+#mbox .log em{color:#7a5a3a;font-style:normal;font-weight:700}
+#rq{width:100%;font-size:16px;font-family:inherit;padding:10px 12px;border-radius:12px;border:2px solid #9b8158;background:#fff8e8;color:#2a2118;user-select:text;-webkit-user-select:text}
+#rcats{display:flex;gap:6px;overflow-x:auto;padding:10px 0 8px;margin:0 -2px}
+#rcats button{flex:none;min-height:38px;padding:0 14px;border-radius:19px;border:2px solid #6b4f2a;background:#fff8e8;font-weight:800;font-size:15px;color:#2a2118}
+#rcats button.on{background:#6b4f2a;color:#fff}
+#rlist .re{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #0001}
+#rlist .ri{font-size:30px;width:40px;text-align:center;flex:none}
+#rlist small{color:#7a5a3a;font-weight:700}
+#rlist .ing{font-size:15px;color:#4a3a28}
+#mbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#mbtn button{flex:1 1 140px;min-height:46px;border-radius:12px;border:2px solid #6b4f2a;background:#fff8e8;font-weight:800;font-size:16px;color:#2a2118}
+#mbtn button.p{background:#6b4f2a;color:#fff}
+#mbtn button.d{background:#8b1e1e;border-color:#8b1e1e;color:#fff}
+</style>
+<nav id="bar">
+  <button id="bLog">Journal</button>
+  <button id="bRec">Recettes</button>
+  <button id="bHelp">Règles</button>
+  <button id="bQ">Objectifs</button>
+</nav>
+<div id="modal"><div id="mbox"><h2 id="mt"></h2><div id="mb"></div><div id="mbtn"></div></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const board=$('#board');
+const rnd=Math.random,pick=a=>a[Math.floor(rnd()*a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=100,KEY='dernier-camp-v1',WW=1600,WH=1600;
+const world=$('#world');
+
+/* ---------- Données ---------- */
+const HD={coin:'#9a7a1a',tool:'#4b5560',person:'#6b4f2a',food:'#55772a',res:'#7a5a3a',loc:'#2f5a3f',bld:'#44506a',animal:'#8a6a2a',visitor:'#6e4a72',junk:'#555',special:'#8b1e1e'};
+const T={
+ villageois:{n:'Villageois',i:'🧑‍🌾',k:'person'},
+ voyageur:{n:'Voyageur',i:'🧳',k:'visitor',d:"Pose de la nourriture sur lui pour qu'il rejoigne le village. Il repart à la tombée de la nuit. Attention : certains voyageurs sont des loups-garous."},
+ baie:{n:'Baies',i:'🫐',k:'food',f:1,sp:150},
+ pomme:{n:'Pomme',i:'🍎',k:'food',f:1,sp:220},
+ champignon:{n:'Champignon',i:'🍄',k:'food',f:1,sp:120},
+ viande:{n:'Viande crue',i:'🥩',k:'food',f:1,sp:90,d:'Cuis-la sur un feu de camp pour qu’elle nourrisse plus.'},
+ viandecuite:{n:'Viande cuite',i:'🍖',k:'food',f:3,sp:220},
+ oeuf:{n:'Œuf',i:'🥚',k:'food',f:1,sp:200},
+ lait:{n:'Lait',i:'🥛',k:'food',f:1,sp:130},
+ pain:{n:'Pain',i:'🍞',k:'food',f:3,sp:260},
+ conserve:{n:'Conserve',i:'🥫',k:'food',f:2,d:'Ne pourrit jamais.'},
+ pourri:{n:'Pourri',i:'🦠',k:'junk',d:'Nourriture avariée. Jette-la.'},
+ bois:{n:'Bois',i:'🪵',k:'res'},
+ pierre:{n:'Pierre',i:'🪨',k:'res'},
+ planche:{n:'Planches',i:'🪚',k:'res'},
+ graine:{n:'Graines',i:'🌱',k:'res',d:'À poser sur un champ.'},
+ ble:{n:'Blé',i:'🌾',k:'res',d:'Cuis-le sur un feu de camp pour faire du pain.'},
+ marais:{n:'Marais',i:'🐸',k:'loc',d:'Lieu dangereux. Herbes médicinales, gibier, tourbe et parfois de l’argent. Un villageois peut s’y enliser.'},
+ ruines:{n:'Ruines du château',i:'🏯',k:'loc',d:'Lieu très dangereux. Lingots, argent, pièces, balles d’argent et parchemins. Les pièges et les éboulements peuvent tuer.'},
+ cimetiere:{n:'Cimetière',i:'🪦',k:'loc',d:'Les morts parlent : on y trouve des indices sur les loups. Mais un loup peut y rôder.'},
+ herbe:{n:'Herbes médicinales',i:'🪷',k:'res',d:'Pose-les sur la Sorcière : avec 3 herbes, elle prépare une nouvelle potion.'},
+ parchemin:{n:'Parchemin ancien',i:'📜',k:'tool',d:'Pose-le sur un villageois : il révèle s’il est loup-garou ou innocent. Usage unique.'},
+ peau:{n:'Peau de loup',i:'🐺',k:'res',d:"Trophée d'un loup-garou démasqué. Servira plus tard au commerce."},
+ arbre:{n:'Arbre',i:'🌳',k:'loc',u:3},
+ rocher:{n:'Rocher',i:'⛰️',k:'loc',u:3},
+ buisson:{n:'Buisson',i:'🌿',k:'loc',u:4},
+ foret:{n:'Forêt',i:'🌲',k:'loc',d:'Pose un villageois dessus pour explorer : bois, nourriture, gibier, animaux…'},
+ bourg:{n:'Bourg',i:'🏘️',k:'loc',d:'Pose un villageois dessus pour une expédition : planches, pain, conserves… et parfois un voyageur.'},
+ poule:{n:'Poule',i:'🐔',k:'animal',d:'Sur un enclos, elle pond des œufs. Les loups peuvent la dévorer.'},
+ chevre:{n:'Chèvre',i:'🐐',k:'animal',d:'Sur un enclos, elle donne du lait. Les loups peuvent la dévorer.'},
+ feu:{n:'Feu de camp',i:'🏕️',k:'bld',d:'Pose de la viande ou du blé dessus pour cuisiner.'},
+ maison:{n:'Maison',i:'🛖',k:'bld',d:'Abrite un seul villageois. Il n’est protégé que s’il est posé dessus quand la nuit tombe. Une attaque contre lui échoue alors 4 fois sur 10 (6 sur 10 avec un verrou).'},
+ maisonp:{n:'Maison en pierre',i:'🏠',k:'bld',d:'Abrite un seul villageois. Il n’est protégé que s’il est posé dessus quand la nuit tombe. Une attaque contre lui échoue alors 3 fois sur 4 (9 sur 10 avec un verrou).'},
+ entrepot:{n:'Entrepôt',i:'🏚️',k:'bld',d:'Les 10 premières cartes posées dessus ne pourrissent pas. Au-delà, il faut un autre entrepôt.'},
+ enclos:{n:'Enclos',i:'🚧',k:'bld',d:'Pose des poules et des chèvres dessus pour qu’elles produisent.'},
+ champ:{n:'Champ',i:'🌻',k:'bld',d:'Pose des graines dessus pour faire pousser du blé.'},
+ tour:{n:'Tour de guet',i:'🗼',k:'bld',d:'Donne parfois un indice le matin.'},
+ mine:{n:'Mine',i:'🕳️',k:'loc',d:'Pose un villageois dessus pour extraire du minerai de fer, du charbon et parfois de l’argent. Inépuisable.'},
+ forge:{n:'Forge',i:'⚒️',k:'bld',d:'Fond le minerai en lingots et fabrique outils, verrous et balles d’argent.'},
+ minerai:{n:'Minerai de fer',i:'🟠',k:'res',d:'À fondre dans la forge avec du charbon.'},
+ charbon:{n:'Charbon',i:'⚫',k:'res',d:'Combustible pour la forge. Vient de la mine, ou du bois brûlé sur un feu de camp.'},
+ argent:{n:'Minerai d’argent',i:'⚪',k:'res',d:'Rare. La forge en tire des balles d’argent.'},
+ lingot:{n:'Lingot de fer',i:'🔩',k:'res'},
+ hache:{n:'Hache',i:'🪓',k:'tool',d:'Pose-la sur un villageois : il coupe le bois et explore la forêt presque 2 fois plus vite.'},
+ pioche:{n:'Pioche',i:'⛏️',k:'tool',d:'Pose-la sur un villageois : il taille la pierre et creuse la mine presque 2 fois plus vite.'},
+ verrou:{n:'Verrou',i:'🔒',k:'tool',d:'Pose-le sur une maison : les attaques de loups échouent plus souvent.'},
+ balle:{n:'Balle d’argent',i:'🥈',k:'tool',d:'Donne-la au Chasseur. Il pourra ensuite abattre un suspect en se posant dessus.'},
+ piece:{n:'Pièce',i:'🪙',k:'coin',d:'Monnaie du marché. Garde-les en tas : touche le marché pour acheter.'},
+ marche:{n:'Marché',i:'🏪',k:'special',d:'Pose des cartes dessus pour les vendre. Touche-le pour acheter des lots.'},
+ palissade:{n:'Grande Palissade',i:'🏰',k:'bld',d:'Plus aucun loup ne peut se glisser parmi les voyageurs.'},
+ bucher:{n:'Bûcher',i:'🔥',k:'special',d:"Pose un villageois dessus pour le brûler. Après chaque victime des loups, il faut brûler quelqu'un avant la nuit."}
+};
+const ROLES={
+ villageois:{n:'Villageois',i:'🧑‍🌾',d:'Un simple habitant… en apparence.'},
+ loup:{n:'Loup-garou',i:'🐺',d:'Un loup-garou démasqué ! Envoie-le au bûcher.'},
+ voyante:{n:'Voyante',i:'🔮',d:'Pose-la sur un villageois : elle découvre s’il est loup-garou. Une fois par jour.'},
+ salvateur:{n:'Salvateur',i:'🛡️',d:'Pose-le sur un villageois : il le protège la nuit suivante. Une fois par jour.'},
+ chasseur:{n:'Chasseur',i:'🏹',d:"S'il meurt, il emporte quelqu'un avec lui."},
+ sorciere:{n:'Sorcière',i:'🧪',d:'Une potion de vie (proposée quand les loups tuent) et une potion de mort (pose-la sur un villageois).'},
+ petite:{n:'Petite Fille',i:'👧',d:'Elle espionne les loups la nuit et rapporte des indices… au risque de se faire prendre.'}
+};
+const NAMES=['Jeanne','Pierre','Gaspard','Mathilde','Hugues','Isabeau','Thibault','Margot','Guillaume','Aliénor','Bertrand','Clotilde','Enguerrand','Perrine','Ambroise','Blanche','Gauthier','Héloïse','Lucas','Agnès','Robin','Constance','Arnaud','Sibylle','Mahaut','Firmin','Ysabel','Colin','Bérangère','Tristan'];
+const MINE=[['minerai',52],['charbon',30],['argent',9],['pierre',9]];
+const FORET=[['lieu',4],['bois',22],['baie',18],['champignon',14],['viande',12],['arbre',8],['rocher',7],['buisson',5],['graine',6],['poule',4],['chevre',3]];
+const BOURG=[['planche',18],['pierre',14],['pain',12],['conserve',10],['graine',10],['voyageur',24],['bois',8],['poule',4],['lieu',5]];
+const MARAIS=[['herbe',30],['champignon',14],['viande',14],['charbon',12],['argent',6],['graine',8],['rien',14]];
+const RUINES=[['lingot',18],['argent',12],['pieces',20],['balle',7],['parchemin',12],['pierre',14],['rien',15]];
+const CIMET=[['indice',36],['pieces',14],['parchemin',10],['argent',8],['herbe',8],['rien',22]];
+const LIEUX=['marais','ruines','cimetiere'];
+const VAL={herbe:2,parchemin:6,baie:1,pomme:1,champignon:1,viande:1,viandecuite:2,oeuf:1,lait:1,pain:2,conserve:2,bois:1,pierre:1,planche:2,graine:1,ble:1,peau:8,minerai:2,charbon:1,argent:4,lingot:4,hache:6,pioche:6,verrou:4,balle:5,poule:2,chevre:3};
+const PACKS=[
+ {n:'Sac de graines',c:3,d:'3 graines',g:()=>['graine','graine','graine']},
+ {n:'Panier du fermier',c:5,d:'3 vivres au hasard',g:()=>[0,0,0].map(()=>loot([['pain',3],['oeuf',3],['lait',3],['conserve',2],['viande',3],['pomme',3]]))},
+ {n:'Lot du charpentier',c:6,d:'4 matériaux au hasard',g:()=>[0,0,0,0].map(()=>loot([['planche',4],['pierre',4],['bois',3],['minerai',2],['charbon',2]]))},
+ {n:'Poule',c:4,d:'Pond des œufs sur un enclos',g:()=>['poule']},
+ {n:'Chèvre',c:6,d:'Donne du lait sur un enclos',g:()=>['chevre']},
+ {n:'Verrou',c:7,d:'Pour une maison',g:()=>['verrou']},
+ {n:'Annonce au crieur',c:8,d:'Un voyageur arrive tout de suite',g:()=>['voyageur']},
+ {n:'Outil du forgeron',c:10,d:'Une hache ou une pioche',g:()=>[pick(['hache','pioche'])]},
+ {n:'Carte de la région',c:12,d:'Révèle un nouveau lieu à explorer',g:()=>['lieu']}
+];
+const SEA=[
+ {n:'Printemps',i:'🌸',bg:'#2c4a28',d:'Les champs poussent plus vite et les voyageurs sont plus nombreux.'},
+ {n:'Été',i:'☀️',bg:'#3b4a21',d:'Les buissons donnent double récolte, mais la nourriture pourrit plus vite.'},
+ {n:'Automne',i:'🍂',bg:'#4a3a20',d:'Les arbres donnent souvent des pommes, la forêt regorge de champignons et les champs donnent plus de blé.'},
+ {n:'Hiver',i:'❄️',bg:'#3a4752',d:'Les champs et les buissons gèlent, la forêt est pauvre, les poules pondent moins. Chaque nuit, il faut 1 bois pour 2 habitants pour se chauffer. Les loups ont plus faim.'}
+];
+const seaIdx=()=>Math.floor((S.day-1)/5)%4;
+const winter=()=>seaIdx()===3;
+const FORET_H=[['bois',34],['viande',20],['champignon',4],['arbre',8],['rocher',10],['pierre',10],['chevre',2]];
+const FORET_A=[['lieu',4],['bois',18],['baie',10],['champignon',28],['viande',12],['pomme',12],['arbre',6],['rocher',6],['graine',8]];
+const loot=t=>{let s=t.reduce((a,b)=>a+b[1],0)*rnd();for(const [k,w] of t){if((s-=w)<0)return k}return t[0][0]};
+
+/* recettes : need = cartes exactes, multi = type répétable consommé un par un */
+const R=[
+ {need:{worker:1,arbre:1},t:8,tool:'hache',l:'Coupe du bois',o:'Bois (parfois une pomme)',run(s){spawnNear(s,'bois');if(rnd()<(seaIdx()===2?.45:winter()?0:.2))spawnNear(s,'pomme');useLoc(s,'arbre')}},
+ {need:{worker:1,rocher:1},t:10,tool:'pioche',l:'Taille de pierre',o:'Pierre (parfois du minerai)',run(s){spawnNear(s,'pierre');if(rnd()<.15)spawnNear(s,'minerai');useLoc(s,'rocher')}},
+ {need:{worker:1,buisson:1},t:6,gel:1,l:'Cueillette',o:'Baies',run(s){spawnNear(s,'baie');if(seaIdx()===1)spawnNear(s,'baie');useLoc(s,'buisson')}},
+ {need:{worker:1,foret:1},t:14,tool:'hache',l:'Exploration',o:'Au hasard (change selon la saison)',run(s){gain(s,loot(winter()?FORET_H:seaIdx()===2?FORET_A:FORET))}},
+ {need:{worker:1,bourg:1},t:20,l:'Expédition',o:'Au hasard, parfois un voyageur',run(s){gain(s,loot(BOURG))}},
+ {need:{worker:1,marais:1},t:22,l:'Traversée du marais',o:'Au hasard : herbes, gibier, tourbe… (risque 8 %)',run(s){voyage(s,MARAIS,.08,'s’est enlisé(e) dans le marais')}},
+ {need:{worker:1,ruines:1},t:30,l:'Fouille des ruines',o:'Au hasard : lingots, argent, parchemins… (risque 12 %)',run(s){voyage(s,RUINES,.12,'a péri sous un éboulement dans les ruines')}},
+ {need:{worker:1,cimetiere:1},t:20,l:'Veillée au cimetière',o:'Au hasard : indices sur les loups, pièces… (risque si des loups rôdent)',run(s){voyage(s,CIMET,0,'')}},
+ {need:{worker:1,bois:2},t:8,l:'Sciage',o:'Planches',run(s){take(s,'bois',2);spawnNear(s,'planche')}},
+ {need:{worker:1,bois:3},t:12,l:'Construction',o:'Enclos',run(s){take(s,'bois',3);spawnNear(s,'enclos')}},
+ {need:{worker:1,bois:2,pierre:1},t:12,l:'Construction',o:'Feu de camp',run(s){take(s,'bois',2);take(s,'pierre',1);spawnNear(s,'feu')}},
+ {need:{worker:1,planche:2,pierre:1},t:16,l:'Construction',o:'Maison',run(s){take(s,'planche',2);take(s,'pierre',1);spawnNear(s,'maison')}},
+ {need:{worker:1,maison:1,pierre:3},t:20,l:'Renforcement',o:'Maison en pierre',run(s){take(s,'maison',1);take(s,'pierre',3);spawnNear(s,'maisonp')}},
+ {need:{worker:1,planche:3},t:16,l:'Construction',o:'Entrepôt',run(s){take(s,'planche',3);spawnNear(s,'entrepot')}},
+ {need:{worker:1,planche:1,bois:1},t:12,l:'Construction',o:'Champ',run(s){take(s,'planche',1);take(s,'bois',1);spawnNear(s,'champ')}},
+ {need:{worker:1,planche:2,pierre:2},t:20,l:'Construction',o:'Tour de guet',run(s){take(s,'planche',2);take(s,'pierre',2);spawnNear(s,'tour')}},
+ {need:{feu:1},multi:'viande',t:10,l:'Cuisson',o:'Viande cuite',run(s){take(s,'viande',1);spawnNear(s,'viandecuite')}},
+ {need:{feu:1},multi:'ble',t:12,l:'Boulangerie',o:'Pain',run(s){take(s,'ble',1);spawnNear(s,'pain')}},
+ {need:{worker:1,rocher:1,planche:2},t:20,l:'Construction',o:'Mine',run(s){take(s,'rocher',1);take(s,'planche',2);spawnNear(s,'mine')}},
+ {need:{worker:1,mine:1},t:12,tool:'pioche',l:'Extraction',o:'Minerai de fer, charbon ou argent',run(s){spawnNear(s,loot(MINE))}},
+ {need:{worker:1,pierre:3,bois:1},t:18,l:'Construction',o:'Forge',run(s){take(s,'pierre',3);take(s,'bois',1);spawnNear(s,'forge')}},
+ {need:{feu:1},multi:'bois',t:10,l:'Charbonnage',o:'Charbon',run(s){take(s,'bois',1);spawnNear(s,'charbon')}},
+ {need:{forge:1,minerai:1,charbon:1},t:15,l:'Fonte',o:'Lingot de fer',run(s){take(s,'minerai',1);take(s,'charbon',1);spawnNear(s,'lingot')}},
+ {need:{worker:1,forge:1,lingot:1,bois:1},t:15,l:'Forgeage',o:'Hache',run(s){take(s,'lingot',1);take(s,'bois',1);spawnNear(s,'hache')}},
+ {need:{worker:1,forge:1,lingot:1,planche:1},t:15,l:'Forgeage',o:'Pioche',run(s){take(s,'lingot',1);take(s,'planche',1);spawnNear(s,'pioche')}},
+ {need:{worker:1,forge:1,lingot:1},t:12,l:'Forgeage',o:'2 verrous',run(s){take(s,'lingot',1);spawnNear(s,'verrou');spawnNear(s,'verrou')}},
+ {need:{worker:1,forge:1,argent:1,charbon:1},t:18,l:'Forgeage',o:'2 balles d’argent',run(s){take(s,'argent',1);take(s,'charbon',1);spawnNear(s,'balle');spawnNear(s,'balle')}},
+ {need:{worker:1,lingot:5,planche:6,pierre:6,peau:2},t:60,l:'Grand chantier',o:'Grande Palissade',run(s){take(s,'lingot',5);take(s,'planche',6);take(s,'pierre',6);take(s,'peau',2);spawnNear(s,'palissade')}},
+ {need:{champ:1},multi:'graine',t:30,gel:1,l:'Culture',o:'2 blés (parfois des graines)',run(s){take(s,'graine',1);spawnNear(s,'ble');spawnNear(s,'ble');if(seaIdx()===2)spawnNear(s,'ble');if(rnd()<.35)spawnNear(s,'graine')}}
+];
+R.forEach((r,i)=>r.k='r'+i);
+
+/* ---------- État ---------- */
+let S=null,CW=66,CH=88,OFF=20,drag=null;
+const els=new Map(),pbs=new Map();
+const KEYM='dernier-camp-meta';
+let META={lvl:0,her:[]};try{META={...META,...JSON.parse(localStorage.getItem(KEYM)||'{}')}}catch(_){}
+const saveMeta=()=>{try{localStorage.setItem(KEYM,JSON.stringify(META))}catch(_){}};
+const LV=()=>META.lvl||0;
+const moonP=()=>Math.max(4,6-Math.floor(LV()/2));
+const winDay=()=>30+5*LV(),winPop=()=>8+LV();
+const HER=[
+ {id:'maison',n:'Maison de famille',d:'Commencer avec une maison.',a:sp=>sp('maison')},
+ {id:'conserves',n:'Garde-manger',d:'Commencer avec 4 conserves.',a:sp=>{for(let i=0;i<4;i++)sp('conserve')}},
+ {id:'outils',n:'Outils du grand-père',d:'Commencer avec une hache et une pioche.',a:sp=>{sp('hache');sp('pioche')}},
+ {id:'cousin',n:'Un cousin fidèle',d:'Commencer avec un 3e villageois, toujours innocent.',a:sp=>sp('villageois',{role:'villageois',name:'Gaspard'})},
+ {id:'voyante',n:'La diseuse',d:'La Voyante fait partie des habitants dès le début.',a:sp=>{S.usedRoles.push('voyante');sp('villageois',{role:'voyante',name:'Sibylle'})}},
+ {id:'moral',n:'Courage',d:'Moral de départ à 80.',a:()=>{S.moral=80}},
+ {id:'pieces',n:'Bourse d’héritage',d:'Commencer avec 10 pièces.',a:()=>giveCoins(10)},
+ {id:'entrepot',n:'Vieux grenier',d:'Commencer avec un entrepôt.',a:sp=>sp('entrepot')},
+ {id:'parchemins',n:'Archives de famille',d:'Commencer avec 2 parchemins anciens.',a:sp=>{sp('parchemin');sp('parchemin')}},
+ {id:'enclos',n:'Petite ferme',d:'Commencer avec un enclos et une poule.',a:sp=>{sp('enclos');sp('poule')}}
+];
+const isP=c=>c&&c.type==='villageois';
+const isH=c=>c&&(c.type==='maison'||c.type==='maisonp');
+const homeOf=p=>Object.values(S.cards).find(c=>isH(c)&&c.res===p.id);
+const persons=()=>Object.values(S.cards).filter(isP);
+const wolves=()=>persons().filter(p=>p.role==='loup');
+const role=r=>persons().find(p=>p.role===r);
+const stackOf=id=>S.stacks.find(s=>s.cards.includes(id));
+const clampMoral=v=>Math.max(0,Math.min(100,v));
+const moral=d=>{S.moral=clampMoral(S.moral+d)};
+
+function mk(type,extra){const c={id:S.nid++,type,...extra};const d=T[type];if(d.sp)c.fr=d.sp;if(d.u)c.u=d.u;S.cards[c.id]=c;return c}
+function addStack(ids,x,y){const s={id:S.nid++,x,y,cards:ids,task:null};S.stacks.push(s);return s}
+function removeStack(s){const i=S.stacks.indexOf(s);if(i>=0)S.stacks.splice(i,1);const pb=pbs.get(s.id);if(pb){pb.remove();pbs.delete(s.id)}}
+function removeCard(id){const s=stackOf(id);if(s){s.cards.splice(s.cards.indexOf(id),1);if(!s.cards.length)removeStack(s)}delete S.cards[id];const el=els.get(id);if(el){el.remove();els.delete(id)}}
+function take(s,type,n){for(let k=0;k<n;k++){const id=s.cards.find(i=>S.cards[i].type===type);if(id!=null)removeCard(id)}}
+function useLoc(s,type){const id=s.cards.find(i=>S.cards[i].type===type);const c=S.cards[id];if(!c)return;c.u--;if(c.u<=0)removeCard(id);else refresh(c)}
+function overlap(s,x,y){const h=CH+(s.cards.length-1)*OFF;return x<s.x+CW+4&&x+CW+4>s.x&&y<s.y+h+4&&y+CH+4>s.y}
+function findSpot(x0,y0){
+ const W=WW,H=WH;
+ for(let r=0;r<12;r++){const n=Math.max(1,r*8);for(let a=0;a<n;a++){const g=a/n*Math.PI*2;const x=x0+Math.cos(g)*r*CW*.85,y=y0+Math.sin(g)*r*CH*.6;
+  if(x<4||y<4||x>W-CW-4||y>H-CH-4)continue;if(!S.stacks.some(s=>overlap(s,x,y)))return{x,y}}}
+ return{x:Math.max(4,Math.min(W-CW-4,x0+(rnd()-.5)*60)),y:Math.max(4,Math.min(H-CH-4,y0+(rnd()-.5)*60))}
+}
+// les ressources identiques produites près d'un tas s'empilent dessus
+const PILE=['res','food','coin','junk','tool'];
+function pileNear(s,type){
+ if(!PILE.includes(T[type].k))return null;
+ let best=null,bd=CW*3.6;
+ for(const o of S.stacks){if(o===s||(drag&&drag.ds===o)||o.cards.length>=20)continue;
+  if(!o.cards.every(id=>S.cards[id].type===type))continue;
+  const d=Math.hypot(o.x-s.x,o.y-s.y);if(d<bd){bd=d;best=o}}
+ return best;
+}
+function spawnNear(s,type,extra){if(S.st)S.st.made[type]=(S.st.made[type]||0)+1;
+ const pl=pileNear(s,type);if(pl){const c=mk(type,extra);pl.cards.push(c.id);return c}
+ const p=findSpot(s.x+CW+8,s.y);const c=mk(type,extra);addStack([c.id],p.x,p.y);return c}
+function spawnAt(x,y,type,extra){const p=findSpot(x,y);const c=mk(type,extra);addStack([c.id],p.x,p.y);return c}
+function newName(){const used=persons().map(p=>p.name);const f=NAMES.filter(n=>!used.includes(n));return f.length?pick(f):pick(NAMES)+' '+(S.nid%90)}
+function log(m){S.log.unshift({d:S.day,m});S.log.length=Math.min(S.log.length,120)}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
+
+/* ---------- Nouvelle partie ---------- */
+function newGame(){
+ els.forEach(e=>e.remove());els.clear();pbs.forEach(e=>e.remove());pbs.clear();
+ S={v:1,day:1,t:0,moral:50,nid:1,cards:{},stacks:[],log:[],speed:1,paused:false,busy:false,over:false,lifePot:true,deathPot:true,poison:null,mustBurn:false,usedRoles:[],seenHelp:S?.seenHelp,st:{made:{},sold:0,equip:0,wolves:0},q:{}};
+ const gx=CW+14,ox=WW/2-gx*2.5,oy=WH/2-(CH+16)*1.5;
+ const at=(col,row,type,ex)=>{const c=mk(type,ex);addStack([c.id],ox+col*gx,oy+row*(CH+16))};
+ S.cam={z:1,x:0,y:0};centerOn(WW/2,WH/2);
+ at(0,0,'villageois',{role:'villageois',name:'Jeanne'});at(1,0,'villageois',{role:'villageois',name:'Pierre'});
+ at(2,0,'baie');at(3,0,'baie');at(4,0,'baie');
+ at(0,1,'buisson');at(1,1,'arbre');at(2,1,'arbre');at(3,1,'rocher');
+ at(0,2,'foret');at(1,2,'bourg');at(2,2,'marche');
+ const sp=(t,ex)=>{const c=mk(t,ex);const q=findSpot(ox,oy+3*(CH+16));addStack([c.id],q.x,q.y)};
+ for(const id of META.her){const hh=HER.find(x=>x.id===id);if(hh)hh.a(sp)}
+ log(LV()?`Prestige ★${LV()} : Thiercelieux est à reconstruire. Les loups sont plus nombreux.`:'Jeanne et Pierre s’installent dans le hameau abandonné de Thiercelieux.');
+ save();
+ if(!S.seenHelp){S.seenHelp=true;help()}
+}
+
+/* ---------- Correspondance des piles ---------- */
+function match(s){
+ const cs=s.cards.map(id=>S.cards[id]);
+ if(cs.length<2)return null;
+ if(cs.length===2&&isP(cs[0])&&isP(cs[1])){
+  const a=cs[1],b=cs[0];
+  if(a.role==='voyante'&&a.used!==S.day&&!b.known)return{k:'vision',t:6,l:'Vision',run(){a.used=S.day;if(b.role==='loup'){b.known=true;b.innoc=false;toast(`La Voyante a vu clair : ${b.name} est ${roleTxt(b)} !`);log(`La Voyante a démasqué ${b.name} : c’est ${roleTxt(b)}.`)}else{b.innoc=true;toast(`La Voyante voit que ${b.name} est innocent(e).`);log(`La Voyante a innocenté ${b.name}.`)}refresh(a);refresh(b)}};
+  if(a.role==='salvateur'&&a.used!==S.day)return{k:'garde',t:3,l:'Protection',run(){a.used=S.day;b.prot=S.day;toast(`Le Salvateur veillera sur ${b.name} cette nuit.`);refresh(a);refresh(b)}};
+  return null;
+ }
+ const cnt={};for(const c of cs){const k=isP(c)?'worker':c.type;cnt[k]=(cnt[k]||0)+1}
+ for(const r of R){if(fits(r,cnt))return r}
+ return null;
+}
+// vitesse d'équipe : le meilleur travaille à 100 %, chaque aide ajoute 75 %
+function crew(s,m){
+ const ws=s.cards.map(id=>S.cards[id]).filter(isP);
+ if(!ws.length)return 1;
+ const work=.7+S.moral/100*.6;
+ const v=ws.map(w=>(m.tool&&w.tool===m.tool?1.8:1)*(w.sick>=S.day?.5:1)).sort((a,b)=>b-a);
+ return work*v.reduce((a,x,i)=>a+x*(i?.75:1),0);
+}
+function fits(r,cnt){
+ for(const k in r.need){if(k==='worker'){if(!(cnt.worker>=1&&cnt.worker<=4))return false}else if(cnt[k]!==r.need[k])return false}
+ for(const k in cnt){if(k in r.need||k===r.multi)continue;return false}
+ return !r.multi||cnt[r.multi]>0;
+}
+
+/* ---------- Boucle ---------- */
+function update(dt){
+ S.t+=dt;
+ if(S.t>=DAY*.82&&S.dusk!==S.day){S.dusk=S.day;const out=persons().filter(p=>{const st=stackOf(p.id);return!isH(S.cards[st?.cards[0]])}).length;const hn=Object.values(S.cards).filter(isH).length;if(hn)toast(`La nuit tombe : ${out?out+' villageois dehors. Rentre-les dans les maisons !':'tout le monde est à l’abri.'}`)}
+ S.qt=(S.qt||0)+dt;if(S.qt>1){S.qt=0;checkQuests()}
+ const work=.7+S.moral/100*.6;
+ for(const s of S.stacks.slice()){
+  if(!S.stacks.includes(s)||(drag&&drag.ds===s)){continue}
+  let m=match(s);
+  if(m&&m.gel&&winter())m={k:'gel',t:1e9,l:'Gelé ❄️',run(){}};
+  if(!m){s.task=null;continue}
+  if(!s.task||s.task.k!==m.k)s.task={k:m.k,p:0};
+  const sb=m.l==='Culture'&&seaIdx()===0?1.5:1;
+  s.task.p+=dt*crew(s,m)*sb/m.t;
+  if(s.task.p>=1){s.task=null;m.run(s)}
+ }
+ // enclos
+ for(const s of S.stacks.slice()){
+  if(S.cards[s.cards[0]]?.type!=='enclos')continue;
+  for(const id of s.cards){const c=S.cards[id];if(c.type!=='poule'&&c.type!=='chevre')continue;
+   c.pt=(c.pt||0)+dt;const lim=(c.type==='poule'?25:35)*(winter()?2:1);if(c.pt>=lim){c.pt=0;spawnNear(s,c.type==='poule'?'oeuf':'lait')}}
+ }
+ // pourriture
+ const safe=new Set();for(const s of S.stacks){const ne=s.cards.filter(id=>S.cards[id].type==='entrepot').length;if(ne)s.cards.filter(id=>S.cards[id].type!=='entrepot').slice(0,10*ne).forEach(id=>safe.add(id))}
+ for(const c of Object.values(S.cards)){if(c.fr==null||safe.has(c.id))continue;c.fr-=dt*(seaIdx()===1?1.3:winter()?.5:1);if(c.fr<=0){c.type='pourri';delete c.fr;refresh(c);const s=stackOf(c.id);if(s)s.task=null}}
+ if(S.t>=DAY)night();
+}
+
+/* ---------- Rendu ---------- */
+const IMGS={};let imgT=0;
+function art(key,emo){
+ const st=IMGS[key];
+ if(st===true)return`<img src="images/${key}.png" alt="">`;
+ if(st===undefined){IMGS[key]=0;const im=new Image();im.onload=()=>{IMGS[key]=true;clearTimeout(imgT);imgT=setTimeout(()=>Object.values(S.cards).forEach(refresh),50)};im.onerror=()=>{IMGS[key]=false};im.src=`images/${key}.png`}
+ return emo;
+}
+function cardHTML(c){
+ const d=T[c.type];let hd=HD[d.k],h=d.n,i=art(c.type,d.i),sub='',bd='';
+ if(isP(c)){
+  const r=c.role;
+  if(c.known){h=wname(c);i=art(c.wt==='blanc'?'role-loupblanc':c.wt==='infect'?'role-infect':'role-loup',c.wt==='blanc'?'🤍':'🐺');hd=HD.special}
+  else if(r!=='villageois'&&r!=='loup'){h=ROLES[r].n;i=art('role-'+r,ROLES[r].i);hd='#5a3d6e'}
+  else h='Villageois';
+  sub=c.name;
+  if(c.innoc)bd+='<span>✓</span>';
+  if(c.tool)bd+=`<span>${T[c.tool].i}</span>`;
+  if(c.ammo)bd+=`<span>🥈${c.ammo}</span>`;
+  if(c.prot===S.day)bd+='<span>🛡</span>';
+  if(c.sick>=S.day)bd+='<span>🤒</span>';
+  if(S.mustBurn&&S.accused===c.id)bd+='<span>⚖️</span>';
+ }else if(d.f)sub='+'+d.f+' repas';
+ else if(c.u!=null)sub='×'+c.u;
+ else if(isH(c))sub=c.res&&S.cards[c.res]?S.cards[c.res].name:'Libre';
+ else if(c.type==='bucher'&&S.mustBurn&&S.cards[S.accused])sub='⚖️ '+S.cards[S.accused].name;
+ if(c.lock)bd+='<span>🔒</span>';
+ return `<div class="h" style="--hd:${hd}">${esc(h)}</div><div class="i">${i}</div><div class="s">${esc(sub)}</div>${d.sp?'<div class="fr"><b></b></div>':''}${bd?`<div class="bd">${bd}</div>`:''}`;
+}
+function build(c){const el=document.createElement('div');el.className='c';el.dataset.id=c.id;el.innerHTML=cardHTML(c);el.classList.toggle('wolf',!!c.known);world.appendChild(el);els.set(c.id,el);return el}
+function refresh(c){const el=els.get(c.id);if(el){el.innerHTML=cardHTML(c);el.classList.toggle('wolf',!!c.known)}}
+function sizes(){CW=72;CH=95;OFF=23;board.style.setProperty('--cw',CW+'px');board.style.setProperty('--ch',CH+'px');world.style.width=WW+'px';world.style.height=WH+'px';if(S&&S.cam)clampCam()}
+function clampCam(){const W=board.clientWidth,H=board.clientHeight,c=S.cam;
+ c.z=Math.max(Math.max(.3,Math.min(W/WW,H/WH)),Math.min(2.2,c.z));
+ const ww=WW*c.z,wh=WH*c.z;
+ c.x=ww<=W?(W-ww)/2:Math.min(40,Math.max(W-ww-40,c.x));
+ c.y=wh<=H?(H-wh)/2:Math.min(40,Math.max(H-wh-40,c.y))}
+function centerOn(x,y){S.cam.x=board.clientWidth/2-x*S.cam.z;S.cam.y=board.clientHeight/2-y*S.cam.z;clampCam()}
+function zoomAt(sx,sy,z){const c=S.cam,wx=(sx-c.x)/c.z,wy=(sy-c.y)/c.z;c.z=z;clampCam();c.x=sx-wx*c.z;c.y=sy-wy*c.z;clampCam()}
+function viewCenter(){const c=S.cam;return{x:(board.clientWidth/2-c.x)/c.z-CW/2,y:(board.clientHeight/2-c.y)/c.z-CH/2}}
+function render(){
+ const W=WW,H=WH;
+ world.style.transform=`translate(${S.cam.x}px,${S.cam.y}px) scale(${S.cam.z})`;
+ S.stacks.forEach((s,si)=>{
+  const dr=drag&&drag.ds===s;
+  if(!dr){const h=CH+(s.cards.length-1)*OFF;s.x=Math.max(2,Math.min(W-CW-2,s.x));s.y=Math.max(2,Math.min(Math.max(2,H-h-2),s.y))}
+  s.cards.forEach((id,i)=>{const c=S.cards[id];const el=els.get(id)||build(c);
+   el.style.transform=`translate(${s.x}px,${s.y+i*OFF}px)`;el.style.zIndex=dr?3000+i:si*20+i;el.classList.toggle('drag',dr);
+   if(c.fr!=null){const b=el.querySelector('.fr b');if(b){const p=c.fr/T[c.type].sp;b.style.width=p*100+'%';b.style.background=p<.25?'#c8402e':'#5d8f34'}}});
+  let pb=pbs.get(s.id);
+  if(s.task){let m=match(s);if(m&&m.gel&&winter())m={l:'Gelé ❄️'};if(!pb){pb=document.createElement('div');pb.className='pb';pb.innerHTML='<b></b><span></span>';world.appendChild(pb);pbs.set(s.id,pb)}
+   pb.style.width=CW+24+'px';pb.style.transform=`translate(${s.x-12}px,${s.y-18}px)`;pb.firstChild.style.width=Math.min(100,s.task.p*100)+'%';pb.lastChild.textContent=m?m.l+(m.need&&m.need.worker?((n=>n>1?' ×'+n:'')(s.cards.filter(id=>isP(S.cards[id])).length)):''):''}
+  else if(pb){pb.remove();pbs.delete(s.id)}
+ });
+ // HUD
+ const ps=persons();
+ $('#day').textContent='Jour '+S.day+(LV()?' ★'+LV():'');
+ $('#tbar b').style.width=Math.min(100,S.t/DAY*100)+'%';
+ $('#cPop').textContent=ps.length;
+ const food=Object.values(S.cards).reduce((a,c)=>a+(T[c.type].f||0),0),need=ps.length*(winter()?3:2)+Object.values(S.cards).filter(c=>T[c.type].k==='animal').length;
+ $('#cFood').textContent=food+' / '+need;$('#chFood').className=food<need?'bad':'';
+ $('#cMor').textContent=Math.round(S.moral);
+ $('#cCoin').textContent=coins().length;
+ const se=SEA[seaIdx()],sl=5-((S.day-1)%5);$('#cSea').textContent=`${se.i} ${se.n} · ${sl} j`;$('#chSea').className=seaIdx()===3?'bad':'';
+ if(world.dataset.sea!==se.n){world.dataset.sea=se.n;world.style.setProperty('--board',se.bg);world.classList.toggle('snow',seaIdx()===3)}
+ const left=(moonP()-S.day%moonP())%moonP();$('#cMoon').textContent=left===0?'ce soir':'dans '+left+' j';$('#chMoon').className=left===0?'bad':'';
+ $('#dusk').style.opacity=Math.max(0,(S.t-DAY*.8)/(DAY*.2))*.45;
+ $('#warn').style.display=S.mustBurn?'block':'none';
+ $('#bPause').classList.toggle('on',S.paused);$('#bPause').textContent=S.paused?'▶':'⏸';
+ $('#bSpeed').textContent='×'+S.speed;
+}
+let last=performance.now(),saveT=0;
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+ if(S&&!S.busy&&!S.paused&&!S.over&&!modalOpen){update(dt*S.speed);saveT+=dt;if(saveT>5){saveT=0;save()}}
+ if(S)render();requestAnimationFrame(loop)}
+
+/* ---------- Glisser-déposer ---------- */
+const scr=e=>{const r=board.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+const pt=e=>{const s=scr(e),c=S.cam;return{x:(s.x-c.x)/c.z,y:(s.y-c.y)/c.z}};
+const overTrash=e=>{const r=$('#trash').getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom};
+const ptrs=new Map();let pan=null,pinch=null;
+function startPinch(){const [a,b]=[...ptrs.values()];const m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};const c=S.cam;
+ pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:c.z,wx:(m.x-c.x)/c.z,wy:(m.y-c.y)/c.z};pan=null}
+board.addEventListener('pointerdown',e=>{
+ if(!S||e.target.closest('#zoom'))return;
+ ptrs.set(e.pointerId,scr(e));
+ try{board.setPointerCapture(e.pointerId)}catch(_){}
+ if(ptrs.size===2){if(drag&&drag.moved)return;drag=null;startPinch();return}
+ if(ptrs.size>2)return;
+ const el=e.target.closest('.c');
+ if(el&&!S.busy&&!S.over){const id=+el.dataset.id,s=stackOf(id);if(s){const p=pt(e),q=scr(e);drag={id,s,i:s.cards.indexOf(id),sx:p.x,sy:p.y,qx:q.x,qy:q.y,moved:false};return}}
+ const q=scr(e);pan={x:q.x,y:q.y,cx:S.cam.x,cy:S.cam.y};
+});
+board.addEventListener('pointermove',e=>{
+ if(!ptrs.has(e.pointerId))return;const q=scr(e);ptrs.set(e.pointerId,q);
+ if(pinch&&ptrs.size>=2){const [a,b]=[...ptrs.values()];const m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};const c=S.cam;
+  c.z=pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d;clampCam();c.x=m.x-pinch.wx*c.z;c.y=m.y-pinch.wy*c.z;clampCam();return}
+ if(pan){S.cam.x=pan.cx+q.x-pan.x;S.cam.y=pan.cy+q.y-pan.y;clampCam();return}
+ if(!drag)return;
+ if(!drag.moved){if(Math.hypot(q.x-drag.qx,q.y-drag.qy)<8)return;drag.moved=true;
+  const s=drag.s,i=drag.i;let ds=s;
+  if(i>0){const ids=s.cards.splice(i);s.task=null;ds=addStack(ids,s.x,s.y+i*OFF)}
+  else{S.stacks.splice(S.stacks.indexOf(s),1);S.stacks.push(s)}
+  ds.task=null;drag.ds=ds;drag.ox=drag.sx-ds.x;drag.oy=drag.sy-ds.y}
+ // défilement auto près des bords
+ const W=board.clientWidth,H=board.clientHeight,E=36,sp=10;
+ if(q.x<E)S.cam.x+=sp;else if(q.x>W-E)S.cam.x-=sp;
+ if(q.y<E)S.cam.y+=sp;else if(q.y>H-E)S.cam.y-=sp;
+ clampCam();
+ const p=pt(e);drag.ds.x=p.x-drag.ox;drag.ds.y=p.y-drag.oy;
+ $('#trash').classList.toggle('on',overTrash(e));
+});
+const endPtr=e=>{
+ ptrs.delete(e.pointerId);
+ if(pinch){if(ptrs.size<2)pinch=null;if(!ptrs.size)pan=null;return}
+ pan=null;
+ if(!drag)return;const d=drag;drag=null;$('#trash').classList.remove('on');
+ if(e.type==='pointercancel')return;
+ if(!d.moved){info(S.cards[d.id]);return}
+ drop(d.ds,pt(e),overTrash(e));
+};
+board.addEventListener('pointerup',endPtr);
+board.addEventListener('pointercancel',endPtr);
+board.addEventListener('wheel',e=>{if(!S)return;e.preventDefault();const q=scr(e);zoomAt(q.x,q.y,S.cam.z*Math.exp(-e.deltaY*.0015))},{passive:false});
+$('#zIn').onclick=()=>zoomAt(board.clientWidth/2,board.clientHeight/2,S.cam.z*1.25);
+$('#zOut').onclick=()=>zoomAt(board.clientWidth/2,board.clientHeight/2,S.cam.z/1.25);
+
+function nudge(ds,tgt){ds.x=tgt.x+CW+8;ds.y=tgt.y}
+async function drop(ds,p,trash){
+ if(trash){
+  const keep=[];for(const id of ds.cards.slice()){const c=S.cards[id];if(isP(c)||['bucher','foret','bourg','marche','marais','ruines','cimetiere'].includes(c.type))keep.push(id);else removeCard(id)}
+  if(keep.length){toast('Impossible de jeter ça.');ds.x-=CW+20}
+  return;
+ }
+ let tgt=null;
+ for(let k=S.stacks.length-1;k>=0;k--){const s=S.stacks[k];if(s===ds)continue;const h=CH+(s.cards.length-1)*OFF;if(p.x>=s.x&&p.x<=s.x+CW&&p.y>=s.y&&p.y<=s.y+h){tgt=s;break}}
+ if(!tgt)return;
+ const top=S.cards[ds.cards[0]],root=S.cards[tgt.cards[0]],tTop=S.cards[tgt.cards[tgt.cards.length-1]];
+ if(ds.cards.some(id=>['bucher','marche'].includes(S.cards[id].type))){nudge(ds,tgt);return}
+ if(tgt.cards.some(id=>S.cards[id].type==='marche')){
+  let n=0,k=0;for(const id of ds.cards.slice()){const c=S.cards[id];const v=VAL[c.type];if(v){n+=v;k++;removeCard(id)}}
+  if(S.stacks.includes(ds))nudge(ds,tgt);
+  if(k){S.st.sold+=k;giveCoins(n,tgt);toast(`Vendu pour ${n} pièce${n>1?'s':''}.`)}
+  else toast('Le marché n’achète pas ça.');
+  return}
+ if(tgt.cards.some(id=>S.cards[id].type==='bucher')){
+  nudge(ds,tgt);
+  if(!isP(top)||ds.cards.length>1){toast('Pose un seul villageois sur le bûcher.');return}
+  S.busy=true;
+  const ok=await modal('Le bûcher',`<p>Envoyer <b>${esc(top.name)}</b> au bûcher ? Son rôle sera révélé. Cette décision est définitive.</p>`,[{t:'Annuler',v:0},{t:'Brûler',v:1,c:'d'}]);
+  if(ok&&S.cards[top.id]){await burn(top)}
+  S.busy=false;save();return;
+ }
+ if(root.type==='voyageur'&&T[top.type].k==='food'&&ds.cards.length===1){removeCard(top.id);join(root);return}
+ const pIn=ds.cards.map(id=>S.cards[id]).filter(isP);
+ if(isH(root)&&pIn.length){
+  const p0=pIn[0],cur=root.res&&S.cards[root.res];
+  if(pIn.length>1||tgt.cards.some(id=>isP(S.cards[id]))){toast('Une maison ne peut accueillir qu’un seul villageois.');nudge(ds,tgt);return}
+  if(cur&&cur.id!==p0.id){toast(`Cette maison est déjà celle de ${cur.name}.`);nudge(ds,tgt);return}
+  if(!cur){const old=homeOf(p0);if(old){delete old.res;refresh(old)}root.res=p0.id;refresh(root);toast(`${p0.name} s’installe dans cette maison.`)}
+ }
+ if(ds.cards.length===1){
+  if(top.type==='verrou'&&(root.type==='maison'||root.type==='maisonp')){
+   if(root.lock){toast('Cette maison a déjà un verrou.');nudge(ds,tgt);return}
+   root.lock=true;removeCard(top.id);refresh(root);toast('La maison est verrouillée.');log('Une maison a reçu un verrou.');return}
+  if(top.type==='parchemin'&&isP(tTop)){
+   removeCard(top.id);
+   if(tTop.role==='loup'){tTop.known=true;tTop.innoc=false;toast(`Le parchemin brûle : ${tTop.name} est ${roleTxt(tTop)} !`);log(`Un parchemin a démasqué ${tTop.name} : ${roleTxt(tTop)}.`)}
+   else{tTop.innoc=true;toast(`Le parchemin reste intact : ${tTop.name} est innocent(e).`);log(`Un parchemin a innocenté ${tTop.name}.`)}
+   refresh(tTop);return}
+  if(top.type==='herbe'&&isP(tTop)&&tTop.sick>=S.day){removeCard(top.id);tTop.sick=0;refresh(tTop);toast(`${tTop.name} est guéri(e).`);return}
+  if(top.type==='herbe'&&isP(tTop)){
+   if(tTop.role!=='sorciere'){toast('Seule la Sorcière sait préparer les herbes.');nudge(ds,tgt);return}
+   if(S.lifePot&&S.deathPot){toast('La Sorcière a déjà ses deux potions.');nudge(ds,tgt);return}
+   removeCard(top.id);S.herbs=(S.herbs||0)+1;
+   if(S.herbs>=3){S.herbs=0;if(!S.lifePot)S.lifePot=true;else S.deathPot=true;toast('La Sorcière a préparé une nouvelle potion !');log('La Sorcière a préparé une nouvelle potion avec des herbes du marais.')}
+   else toast(`Herbes pour la Sorcière : ${S.herbs}/3.`);
+   return}
+  if(top.type==='balle'&&isP(tTop)){
+   if(tTop.role!=='chasseur'){toast('Seul le Chasseur sait se servir des balles d’argent.');nudge(ds,tgt);return}
+   tTop.ammo=(tTop.ammo||0)+1;removeCard(top.id);refresh(tTop);toast(`Le Chasseur a ${tTop.ammo} balle${tTop.ammo>1?'s':''} d’argent.`);return}
+  if((top.type==='hache'||top.type==='pioche')&&isP(tTop)){
+   if(tTop.tool)spawnNear(tgt,tTop.tool);
+   tTop.tool=top.type;S.st.equip++;removeCard(top.id);refresh(tTop);toast(`${tTop.name} s’équipe : ${T[top.type].n}.`);return}
+  if(T[top.type].k==='tool'){toast(top.type==='verrou'?'Pose le verrou sur une maison.':'Pose cet outil sur un villageois.');nudge(ds,tgt);return}
+  if(isP(top)&&top.role==='chasseur'&&top.ammo>0&&isP(tTop)){
+   nudge(ds,tgt);S.busy=true;
+   const ok=await modal('Le Chasseur',`<p>Tirer une balle d’argent sur <b>${esc(tTop.name)}</b> ? S’il s’agit d’un loup, le village sera satisfait. Sinon, c’est un innocent de moins.</p>`,[{t:'Non',v:0},{t:'Tirer',v:1,c:'d'}]);
+   if(ok&&S.cards[tTop.id]){top.ammo--;refresh(top);await shoot(tTop)}
+   S.busy=false;save();return}
+ }
+ if(isP(top)&&top.role==='sorciere'&&ds.cards.length===1&&isP(tTop)&&S.deathPot){
+  nudge(ds,tgt);S.busy=true;
+  const ok=await modal('La Sorcière',`<p>Utiliser la potion de mort sur <b>${esc(tTop.name)}</b> ? Il ou elle mourra cette nuit. Tu n'as qu'une seule potion de mort.</p>`,[{t:'Non',v:0},{t:'Empoisonner',v:1,c:'d'}]);
+  if(ok){S.deathPot=false;S.poison=tTop.id;toast('La potion agira cette nuit…')}
+  S.busy=false;return;
+ }
+ if(tgt.cards.length+ds.cards.length>22){nudge(ds,tgt);return}
+ tgt.cards.push(...ds.cards);removeStack(ds);
+ S.stacks.splice(S.stacks.indexOf(tgt),1);S.stacks.push(tgt);
+}
+
+/* ---------- Habitants ---------- */
+function newRole(){
+ const ps=persons(),n=ps.length+1,w=ps.filter(p=>p.role==='loup').length;
+ if(!has('palissade')&&n>=(LV()>=2?3:4)&&w<Math.max(1,Math.floor(n/Math.max(2.5,4-LV()*.5)))&&rnd()<.8)return'loup';
+ const free=['voyante','salvateur','chasseur','sorciere','petite'].filter(r=>!S.usedRoles.includes(r));
+ if(free.length&&rnd()<.35){const r=pick(free);S.usedRoles.push(r);return r}
+ return'villageois';
+}
+function join(v){
+ const s=stackOf(v.id),x=s.x,y=s.y;const r=newRole(),name=newName();
+ removeCard(v.id);const c=mk('villageois',{role:r,name});
+ if(r==='loup'){const n=persons().length;
+  if(n>=10&&!S.usedRoles.includes('blanc')&&rnd()<.4){c.wt='blanc';S.usedRoles.push('blanc')}
+  else if(n>=6&&!S.usedRoles.includes('infect')&&rnd()<.45){c.wt='infect';S.usedRoles.push('infect')}}addStack([c.id],x,y);moral(5);
+ const sp=r!=='villageois'&&r!=='loup';
+ const m=sp?`${name} rejoint le village : c'est ${['sorciere','voyante','petite'].includes(r)?'la':'le'} ${ROLES[r].n} !`:`${name} rejoint le village.`;
+ toast(m);log(m);
+}
+const wname=p=>p.wt==='blanc'?'Loup Blanc':p.wt==='infect'?'Infect Père des Loups':'Loup-garou';
+const roleTxt=p=>p.role==='loup'?(p.wt==='blanc'?'le Loup Blanc':p.wt==='infect'?'l’Infect Père des Loups':'un loup-garou'):(p.role==='villageois'?'un simple villageois':ROLES[p.role].n);
+async function kill(p,msg){
+ if(!S.cards[p.id])return;
+ const hm=homeOf(p);if(hm){delete hm.res;refresh(hm)}
+ removeCard(p.id);log(msg);
+ if(p.role==='chasseur')await hunter();
+ checkEnd();
+}
+async function burn(p){
+ const w=p.role==='loup';const s=S.stacks.find(s=>s.cards.some(id=>S.cards[id]?.type==='bucher'));
+ const ac=S.accused!=null&&S.cards[S.accused]?S.accused:null;
+ const vote=ac==null?0:ac===p.id?1:-1; // 1 = vote suivi, -1 = vote ignoré
+ const dm=w?(vote===-1?8:15):(vote===1?-15:vote===-1?-30:-20);
+ const msg=(w?`${p.name} a été brûlé(e). C'était ${roleTxt(p)} !`:`${p.name} a été brûlé(e). C'était ${roleTxt(p)}… innocent(e).`)
+  +(vote===1?(w?' Le village avait vu juste.':' Le village s’est trompé, mais tout le monde avait voté.'):vote===-1?(w?' Tu as ignoré le vote, mais tu avais raison : le village grogne un peu.':` Tu as ignoré le vote du village… et sacrifié un innocent. La colère gronde.`):'');
+ S.mustBurn=false;S.accused=null;
+ await modal(w?'Un loup de moins':'Une erreur terrible',`<p>${esc(msg)}</p><p>Moral ${dm>0?'+':''}${dm}</p>`,[{t:'Continuer',v:1,c:'p'}]);
+ if(w){moral(dm);S.st.wolves++;if(s)spawnNear(s,'peau')}else moral(dm);
+ Object.values(S.cards).forEach(c=>{if(isP(c)||c.type==='bucher')refresh(c)});
+ await kill(p,msg);
+}
+async function shoot(p){
+ const w=p.role==='loup';
+ const msg=w?`Le Chasseur a abattu ${p.name} d’une balle d’argent. C’était un loup-garou !`:`Le Chasseur a abattu ${p.name}. C’était ${roleTxt(p)}… innocent(e).`;
+ if(w)S.mustBurn=false;
+ await modal(w?'En plein cœur':'Une erreur terrible',`<p>${esc(msg)}</p>`,[{t:'Continuer',v:1,c:'p'}]);
+ const s=stackOf(p.id);if(w){moral(15);S.st.wolves++;if(s)spawnNear(s,'peau')}else moral(-20);
+ await kill(p,msg);
+}
+async function hunter(){
+ const ps=persons();if(!ps.length)return;
+ const v=await modal('Le Chasseur',`<p>Dans un dernier souffle, le Chasseur épaule son arc. Qui emporte-t-il avec lui ?</p>`,ps.map(p=>({t:p.name,v:p.id})));
+ const t=S.cards[v];if(!t)return;
+ const msg=`Le Chasseur a abattu ${t.name}. C'était ${roleTxt(t)}.`;
+ await modal('Le Chasseur',`<p>${esc(msg)}</p>`,[{t:'Continuer',v:1,c:'p'}]);
+ if(t.role==='loup')moral(10);else moral(-10);
+ await kill(t,msg);
+}
+function checkEnd(){
+ if(S.over)return true;
+ const ps=persons(),w=ps.filter(p=>p.role==='loup').length,inn=ps.length-w;
+ if(inn===0||(w>0&&w>=inn)){S.over=true;S.busy=false;
+  const m=inn===0&&w===0?'Thiercelieux est désert.':'Les loups-garous sont maintenant aussi nombreux que les villageois. Thiercelieux est tombé.';
+  log(m);save();
+  modal('Fin de la partie',`<p>${m}</p><p>Tu as tenu <b>${S.day} jour${S.day>1?'s':''}</b>.</p>`,[{t:'Nouvelle partie',v:1,c:'p'}]).then(()=>newGame());
+  return true}
+ return false;
+}
+function ensureBucher(){if(!Object.values(S.cards).some(c=>c.type==='bucher'))(()=>{const v=viewCenter();spawnAt(v.x,v.y-CH,'bucher')})()}
+
+/* ---------- Indices ---------- */
+function sus(p,n){if(!S.sus)S.sus={};S.sus[p.id]=(S.sus[p.id]||0)+n}
+function strongClue(w){
+ const o=persons().filter(p=>p.id!==w.id&&p.role!=='loup');
+ if(!o.length){sus(w,4);return`Des traces de griffes mènent tout droit à ${w.name}.`}
+ let a=[w,pick(o)];
+ if(o.length>1&&rnd()<.2){const x=pick(o);a=[x,pick(o.filter(p=>p!==x))]}
+ a.forEach(p=>sus(p,2));a.sort(()=>rnd()-.5);
+ return`Des traces de griffes mènent vers ${a[0].name} ou ${a[1].name}. (Les loups brouillent parfois les pistes.)`;
+}
+function rumor(truth){
+ const w=wolves(),o=persons().filter(p=>p.role!=='loup');if(!w.length||!o.length)return null;
+ const p=rnd()<truth?pick(w):pick(o);sus(p,1);return p.name;
+}
+// le vote du village : chacun désigne son suspect, les loups accusent un innocent
+const visibleRole=p=>p.role!=='villageois'&&p.role!=='loup';
+function villageVote(){
+ const ps=persons();if(ps.length<2){S.accused=null;return null}
+ const sc=p=>(S.sus?.[p.id]||0)+(p.known?100:0)-(p.innoc?6:0)-(visibleRole(p)?4:0);
+ const tally={};
+ for(const v of ps){
+  let c=ps.filter(p=>p!==v);
+  if(v.role==='loup'&&!v.known){const inn=c.filter(p=>p.role!=='loup'&&!p.innoc);if(inn.length)c=inn}
+  let best=null,bs=-1e9;for(const p of c){const s=sc(p)+rnd()*3;if(s>bs){bs=s;best=p}}
+  if(best)tally[best.id]=(tally[best.id]||0)+1;
+ }
+ const ranked=Object.entries(tally).sort((a,b)=>b[1]-a[1]);
+ S.accused=+ranked[0][0];
+ Object.values(S.cards).forEach(c=>{if(isP(c)||c.type==='bucher')refresh(c)});
+ return ranked.slice(0,3).map(([id,n])=>`${S.cards[id].name} (${n} voix)`).join(', ');
+}
+
+/* ---------- Nuit ---------- */
+async function night(){
+ if(S.busy)return;S.busy=true;
+ const L=[];
+ // bûcher obligatoire
+ if(S.mustBurn){const ps=persons();if(ps.length){const ac=S.cards[S.accused];const v=ac&&isP(ac)?ac:pick(ps);
+  await modal('La colère du village',`<p>Personne n'a été désigné. La foule s'empare de <b>${esc(v.name)}</b>${ac?', celui que le village accusait,':''} et le traîne au bûcher.</p>`,[{t:'Continuer',v:1,c:'p'}]);
+  await burn(v);if(S.over)return}}
+ // repas
+ const per=winter()?3:2;let need=persons().length*per;
+ const foods=Object.values(S.cards).filter(c=>T[c.type].k==='food').sort((a,b)=>(a.fr??1e9)-(b.fr??1e9));
+ for(const f of foods){if(need<=0)break;need-=T[f.type].f;removeCard(f.id)}
+ if(need>0){const n=Math.ceil(need/per);const hung=persons().sort(()=>rnd()-.5).slice(0,n);for(const v of hung){if(rnd()<.5){L.push(`${v.name} est mort(e) de faim. C'était ${roleTxt(v)}.`);await kill(v,`${v.name} est mort(e) de faim.`);if(S.over)return}else{v.sick=S.day+2;L.push(`${v.name} n'a rien mangé : affaibli(e), il ou elle tombe malade.`)}}moral(-15)}
+ else{L.push('Tout le monde a mangé à sa faim.');moral(2)}
+ // les animaux mangent ce qui reste
+ {const an=Object.values(S.cards).filter(c=>T[c.type].k==='animal');let left=Object.values(S.cards).filter(c=>T[c.type].k==='food').sort((a,b)=>(a.fr??1e9)-(b.fr??1e9));let dead=0;
+  for(const a of an){if(left.length){removeCard(left.shift().id)}else{removeCard(a.id);dead++}}
+  if(an.length)L.push(dead?(dead>1?`🐔 ${dead} animaux sont morts de faim.`:'🐔 Un animal est mort de faim.'):(an.length>1?`Les ${an.length} animaux ont été nourris.`:'L’animal a été nourri.'))}
+ // chauffage en hiver
+ if(winter()){const ps2=persons();let nb=Math.ceil(ps2.length/2);const wood=Object.values(S.cards).filter(c=>c.type==='bois');
+  for(const w of wood){if(nb<=0)break;removeCard(w.id);nb--}
+  if(nb>0){L.push(`❄️ Il a manqué ${nb} bois pour se chauffer. La nuit a été glaciale.`);moral(-10);
+   for(let k=0;k<nb&&persons().length;k++)if(rnd()<.3){const v=pick(persons());L.push(`${v.name} est mort(e) de froid. C'était ${roleTxt(v)}.`);await kill(v,`${v.name} est mort(e) de froid.`);if(S.over)return}}
+  else L.push('Les feux ont réchauffé les maisons toute la nuit.')}
+ // la peur
+ moral((wolves().length?-6:-3)-LV());
+ if(S.moral<20&&persons().length>2&&rnd()<.4){const v=pick(persons());const hm=homeOf(v);if(hm){delete hm.res;refresh(hm)}removeCard(v.id);L.push(`Terrifié(e), ${v.name} a fui le village pendant la nuit.`);if(checkEnd())return}
+ // voyageurs
+ for(const c of Object.values(S.cards))if(c.type==='voyageur'){removeCard(c.id);L.push('Un voyageur a repris la route.')}
+ // les loups
+ const moon=S.day%moonP()===0;if(moon)L.push('🌕 C\'est la pleine lune.');
+ const deaths=[];
+ const ps=persons();
+ const houseN=Object.values(S.cards).filter(isH).length;
+ const failOf=v=>{const st=stackOf(v.id);const c=st&&S.cards[st.cards[0]];if(!isH(c))return 0;return c.type==='maison'?.4+(c.lock?.2:0):.75+(c.lock?.15:0)};
+ for(const w of wolves()){
+  w.hunger=(w.hunger||0)+(winter()?1.5:1);w.th=w.th||2;
+  if(!moon&&w.hunger<w.th){
+   if(rnd()<.18){const fs=Object.values(S.cards).filter(c=>c.fr!=null&&!stackOf(c.id)?.cards.some(id=>S.cards[id].type==='entrepot'));
+    if(fs.length){fs.sort(()=>rnd()-.5).slice(0,3).forEach(c=>{c.type='pourri';delete c.fr;refresh(c)});L.push('Des réserves de nourriture ont été souillées pendant la nuit…')}}
+   continue}
+  const animals=Object.values(S.cards).filter(c=>T[c.type].k==='animal');
+  if(!moon&&animals.length&&rnd()<.35){const a=pick(animals);removeCard(a.id);w.hunger=0;w.th=2+(rnd()<.5?1:0);L.push(`Les loups ont dévoré une ${T[a.type].n.toLowerCase()}. ${strongClue(w)}`);continue}
+  const tg=persons().filter(p=>p.role!=='loup'&&!deaths.includes(p));if(!tg.length)continue;
+  const v=pick(tg);
+  if(v.prot===S.day){L.push(`Le Salvateur a repoussé une attaque contre ${v.name} ! ${strongClue(w)}`);continue}
+  if(!moon){const fail=failOf(v);
+   if(rnd()<fail){L.push(`Des griffes ont lacéré la porte de ${v.name}, sans parvenir à entrer. ${strongClue(w)}`);continue}}
+  w.hunger=0;w.th=2+(rnd()<.5?1:0);
+  if(w.wt==='infect'&&!S.infected&&v.role==='villageois'&&rnd()<.7){S.infected=true;v.role='loup';v.hunger=0;L.push('Un cri étouffé a déchiré la nuit… mais au matin, personne ne manque à l’appel.');continue}
+  deaths.push(v);
+ }
+ // le Loup Blanc frappe une nuit sur deux, même les autres loups
+ const lb=wolves().find(w=>w.wt==='blanc');
+ if(lb&&S.day%2===0){const tg=persons().filter(p=>p!==lb&&!deaths.includes(p));if(tg.length){const v=pick(tg);if(v.prot===S.day)L.push(`Le Salvateur a repoussé une seconde attaque contre ${v.name}.`);else deaths.push(v)}}
+ // malédiction : à la pleine lune, un villageois peut devenir loup, même dans un petit village
+ if(moon&&S.day>=6&&!has('palissade')&&rnd()<.45+.1*LV()){
+  const inn=persons().filter(p=>p.role!=='loup'&&!deaths.includes(p)),sim=inn.filter(p=>p.role==='villageois');
+  if(sim.length&&wolves().length+1<inn.length-1){const v=pick(sim);v.role='loup';v.hunger=0;v.th=2;L.push('🌕 Une malédiction a plané sur le village cette nuit… quelqu’un n’est plus tout à fait le même.')}}
+ // petite fille
+ const pf=role('petite');
+ if(pf&&wolves().length){const r=rnd();
+  if(r<.08&&!deaths.includes(pf)){deaths.push(pf);L.push('La Petite Fille a été surprise en train d’espionner…')}
+  else if(r<.45)L.push('La Petite Fille a vu quelque chose : '+strongClue(pick(wolves())))}
+ // sorcière : potion de vie
+ const killed=[];
+ for(const v of deaths){
+  const so=role('sorciere');
+  if(so&&S.lifePot){const r=await modal('La Sorcière se réveille',`<p>Les loups ont attaqué <b>${esc(v.name)}</b> cette nuit. Utiliser ta seule potion de vie pour le sauver ?</p>`,[{t:'Laisser mourir',v:0},{t:'Sauver',v:1,c:'p'}]);
+   if(r){S.lifePot=false;L.push(`La Sorcière a sauvé ${v.name} des crocs des loups.`);continue}}
+  killed.push(v);
+ }
+ for(const v of killed){if(!S.cards[v.id])continue;L.push(`☠ ${v.name} a été dévoré(e) par les loups. C'était ${roleTxt(v)}.`);moral(-10);await kill(v,`${v.name} a été dévoré(e) par les loups.`);if(S.over)return}
+ // sorcière : potion de mort
+ if(S.poison!=null){const v=S.cards[S.poison];S.poison=null;if(v){L.push(`${v.name} a été retrouvé(e) empoisonné(e). C'était ${roleTxt(v)}.`);if(v.role==='loup')moral(10);await kill(v,`${v.name} est mort(e) empoisonné(e).`);if(S.over)return}}
+ const needVote=killed.length&&persons().length;
+ if(needVote){S.mustBurn=true;ensureBucher();L.push('🔥 Le village exige un coupable : quelqu\'un devra monter sur le bûcher avant la nuit.')}
+ // matin
+ S.day++;S.t=0;
+ if(S.sus)for(const k in S.sus){S.sus[k]*=.7;if(!S.cards[k])delete S.sus[k]}
+ if((S.day-1)%5===0){const se=SEA[seaIdx()];L.unshift(`${se.i} ${se.n} commence. ${se.d}`)}
+ else if((S.day-1)%5===4&&seaIdx()===2)L.push('❄️ L’hiver arrive demain soir : fais des réserves de bois et de nourriture !')
+ if(wolves().length&&rnd()<.35){const n=rumor(.5);if(n)L.push(`Rumeur : on aurait vu ${n} dehors en pleine nuit. (Peut-être faux.)`)}
+ for(const c of Object.values(S.cards))if(c.type==='tour'&&rnd()<.6){const n=rumor(.75);if(n)L.push(`Depuis la tour de guet, une silhouette a été aperçue près de chez ${n}.`)}
+ if(needVote){const t=villageVote();const a=S.cards[S.accused];if(a)L.push(`⚖️ Le village a voté : ${t}. Il accuse ${a.name}. Tu peux suivre le vote… ou brûler quelqu’un d’autre.`)}
+ const nh=houseN*2;
+ if(rnd()<Math.min(.6,.25+nh*.05)+(seaIdx()===0?.1:winter()?-.15:0)){const vc=viewCenter();spawnAt(vc.x,vc.y,'voyageur');L.push('Un voyageur frappe aux portes du village. Nourris-le pour qu’il reste.')}
+ if(S.day>=4&&rnd()<.3+.05*LV())L.push(...randomEvent());
+ L.forEach(m=>log(m));
+ await modal('Matin du jour '+S.day,L.map(m=>`<p>${esc(m)}</p>`).join(''),[{t:'Au travail',v:1,c:'p'}]);
+ persons().forEach(refresh);
+ if((S.day-1)%5===0&&S.day>1)await tax();
+ S.busy=false;save();
+}
+function randomEvent(){
+ const E=[];
+ const bl=Object.values(S.cards).filter(c=>['maison','maisonp','entrepot','champ','enclos','tour','feu'].includes(c.type));
+ const piles=S.stacks.filter(s=>s.cards.length>=3&&s.cards.every(id=>['res','food'].includes(T[S.cards[id].type].k)));
+ if(piles.length||bl.length)E.push(()=>{
+  if(piles.length&&(rnd()<.6||!bl.length)){const s=pick(piles);const n=Math.min(6,Math.ceil(s.cards.length/2));const nm=T[S.cards[s.cards[0]].type].n;s.cards.slice(-n).forEach(id=>removeCard(id));return`🔥 Incendie ! ${n} carte${n>1?'s':''} « ${nm} » ${n>1?'sont parties':'est partie'} en fumée.`}
+  const b=pick(bl);const hm=b.res&&S.cards[b.res];removeCard(b.id);return`🔥 Incendie ! ${T[b.type].n} a brûlé${hm?` (c’était la maison de ${hm.name})`:''}.`});
+ if(coins().length>=3||Object.values(S.cards).some(c=>T[c.type].k==='food'))E.push(()=>{
+  const cs=coins();const nc=Math.floor(cs.length*.4);cs.slice(0,nc).forEach(c=>removeCard(c.id));
+  const fs=Object.values(S.cards).filter(c=>T[c.type].k==='food').sort(()=>rnd()-.5).slice(0,4);fs.forEach(c=>removeCard(c.id));
+  return`🗡️ Des voleurs sont passés cette nuit : ${nc} pièce${nc>1?'s':''} et ${fs.length} vivre${fs.length>1?'s':''} ont disparu.`});
+ if(persons().length>=2)E.push(()=>{
+  const ps=persons().sort(()=>rnd()-.5).slice(0,1+(rnd()<.5?1:0));ps.forEach(p=>{p.sick=S.day+1;refresh(p)});
+  return`🤒 Épidémie : ${ps.map(p=>p.name).join(' et ')} ${ps.length>1?'sont malades':'est malade'} pendant 2 jours (travail deux fois plus lent). Une herbe médicinale soigne.`});
+ const fields=S.stacks.filter(s=>S.cards[s.cards[0]]?.type==='champ');
+ if(!winter())E.push(()=>{
+  let g=0;for(const s of fields)for(const id of s.cards.slice())if(S.cards[id].type==='graine'){removeCard(id);g++}
+  const bu=Object.values(S.cards).filter(c=>c.type==='buisson'||c.type==='arbre');let t=0;if(bu.length&&rnd()<.6){removeCard(pick(bu).id);t=1}
+  return`⛈️ Une tempête a frappé : ${g} graine${g>1?'s':''} emportée${g>1?'s':''}${t?' et un arbre ou un buisson arraché':''}.`});
+ E.push(()=>{const s=mkt()||S.stacks[0];const it=[0,0,0].map(()=>loot([['pain',3],['planche',3],['lingot',1],['graine',3],['charbon',2],['herbe',2]]));it.forEach(t=>spawnNear(s,t));return'🐎 Une caravane de passage a laissé quelques marchandises près du marché.'});
+ const w=[...Array(E.length-1).fill(1),.6];
+ let x=rnd()*w.reduce((a,b)=>a+b,0);for(let i=0;i<E.length;i++){if((x-=w[i])<0)return[E[i]()]}
+ return[E[0]()];
+}
+async function tax(){
+ const due=4+Math.floor(S.day/4)+2*LV()+(S.taxDebt||0);
+ const cs=coins().length,fv=Object.values(S.cards).reduce((a,c)=>a+(T[c.type].f||0),0);
+ const btns=[];
+ if(cs>=due)btns.push({t:`Payer ${due} pièces`,v:'c',c:'p'});
+ if(fv>=due*2)btns.push({t:`Donner ${due*2} repas`,v:'f',c:'p'});
+ btns.push({t:'Refuser',v:'r',c:'d'});
+ const r=await modal('Le collecteur du seigneur',`<p>Le collecteur d’impôts du seigneur arrive à cheval. Il réclame <b>${due} pièces</b>, ou <b>${due*2} repas</b> en nourriture.</p><p>Tu as ${cs} pièces et ${fv} repas.${S.taxDebt?' Il n’a pas oublié ton dernier refus.':''}</p><p>Refuser fera chuter le moral et doublera presque le prochain impôt.</p>`,btns);
+ if(r==='c'){pay(due);S.taxDebt=0;log(`Impôt payé : ${due} pièces.`)}
+ else if(r==='f'){let n=due*2;const fs=Object.values(S.cards).filter(c=>T[c.type].k==='food').sort((a,b)=>(a.fr??1e9)-(b.fr??1e9));for(const f of fs){if(n<=0)break;n-=T[f.type].f;removeCard(f.id)}S.taxDebt=0;log(`Impôt payé en nourriture : ${due*2} repas.`)}
+ else{moral(-20);S.taxDebt=Math.ceil(due*.8);log('Le village a refusé de payer l’impôt. Le seigneur s’en souviendra.');toast('Le collecteur repart furieux…')}
+}
+
+/* ---------- Fenêtres ---------- */
+let modalOpen=false;
+function modal(title,html,btns){return new Promise(res=>{
+ modalOpen=true;$('#mt').textContent=title;$('#mb').innerHTML=html;
+ const b=$('#mbtn');b.innerHTML='';
+ btns.forEach(o=>{const e=document.createElement('button');e.textContent=o.t;if(o.c)e.className=o.c;e.onclick=()=>{$('#modal').classList.remove('on');modalOpen=false;res(o.v)};b.appendChild(e)});
+ $('#modal').classList.add('on');
+})}
+function info(c){
+ if(!c)return;if(c.type==='marche'){shop();return}const d=T[c.type];let t=d.n,h='';
+ if(isP(c)){
+  if(c.known){t=wname(c);h=`<p><b>${esc(c.name)}</b> a été démasqué(e) par la Voyante. Envoie-le au bûcher !</p>`}
+  else if(c.role!=='villageois'&&c.role!=='loup'){t=ROLES[c.role].n;h=`<p><b>${esc(c.name)}</b>. ${ROLES[c.role].d}</p>`;
+   if(c.role==='sorciere')h+=`<p>Potion de vie : ${S.lifePot?'disponible':'utilisée'}. Potion de mort : ${S.deathPot?'disponible':'utilisée'}.</p>`;
+   if((c.role==='voyante'||c.role==='salvateur')&&c.used===S.day)h+='<p>Pouvoir déjà utilisé aujourd’hui.</p>'}
+  else{t='Villageois';h=`<p><b>${esc(c.name)}</b>. ${c.innoc?'La Voyante l’a innocenté(e).':'Impossible de savoir ce qu’il ou elle cache.'}</p>`}
+  if(c.sick>=S.day)h+='<p>🤒 Malade : travaille deux fois moins vite. Une herbe médicinale le soigne.</p>';
+  if(c.tool)h+=`<p>Équipé : ${T[c.tool].n}.</p>`;
+  if(c.ammo)h+=`<p>Balles d’argent : ${c.ammo}. Pose le Chasseur sur un suspect pour tirer.</p>`;
+  h+='<p>Pose-le sur un arbre, un rocher, la forêt ou le bourg pour travailler, ou avec des ressources pour construire.</p>';
+ }else{
+  if(d.d)h+=`<p>${d.d}</p>`;
+  if(d.f)h+=`<p>Nourrit : ${d.f} repas. Chaque habitant mange 2 repas par nuit.</p>`;
+  if(c.fr!=null)h+=`<p>Pourrit dans ${Math.ceil(c.fr)} s (sauf sur un entrepôt).</p>`;
+  if(c.lock)h+='<p>Verrouillée 🔒</p>';
+  if(isH(c))h+=`<p>${c.res&&S.cards[c.res]?'Habitée par '+esc(S.cards[c.res].name)+'.':'Libre : pose un villageois dessus pour qu’il s’y installe.'}</p>`;
+  if(c.u!=null)h+=`<p>Encore ${c.u} récolte${c.u>1?'s':''}.</p>`;
+  if(!h)h='<p>Ressource. Consulte les recettes pour savoir à quoi elle sert.</p>';
+ }
+ modal(t,h,[{t:'Fermer',v:1,c:'p'}]);
+}
+const ic=k=>k==='worker'?'🧑‍🌾':T[k].i;
+const nm=k=>k==='worker'?'Villageois':T[k].n;
+const part=(k,n)=>`${ic(k)} ${nm(k)}${n>1?' ×'+n:''}`;
+const CATS=['Tout','Récolte','Lieux','Matériaux','Construction','Nourriture','Forge','Actions'];
+const catOf=r=>({'Coupe du bois':'Récolte','Taille de pierre':'Récolte','Cueillette':'Récolte','Exploration':'Récolte','Expédition':'Récolte','Extraction':'Récolte','Traversée du marais':'Lieux','Fouille des ruines':'Lieux','Veillée au cimetière':'Lieux','Sciage':'Matériaux','Charbonnage':'Matériaux','Fonte':'Matériaux','Cuisson':'Nourriture','Boulangerie':'Nourriture','Culture':'Nourriture','Forgeage':'Forge'})[r.l]||'Construction';
+const outOf=r=>{const m=/spawnNear\(s,'(\w+)'\)/.exec(r.run.toString());if(m)return T[m[1]].i;const k=Object.keys(r.need).find(k=>k!=='worker');return T[k].i};
+const ACTS=[
+ ['📜','Parchemin ancien','📜 Parchemin posé sur un 🧑‍🌾 Villageois : révèle son camp'],
+ ['🤒','Soigner un malade','1 🪷 Herbe médicinale posée sur un villageois malade'],
+ ['🪷','Recharger la Sorcière','3 🪷 Herbes médicinales posées sur la 🧪 Sorcière : une nouvelle potion'],
+ ['🗺️','Découvrir un lieu','Explorer la 🌲 Forêt ou le 🏘️ Bourg, ou acheter une Carte de la région au 🏪 Marché'],
+ ['🔮','Vision de la Voyante','🔮 Voyante posée sur un 🧑‍🌾 Villageois · 1 fois par jour'],
+ ['🛡️','Protection du Salvateur','🛡️ Salvateur posé sur un 🧑‍🌾 Villageois · pour la nuit'],
+ ['🧳','Accueillir un voyageur','Une nourriture posée sur le 🧳 Voyageur'],
+ ['🛖','Mettre à l’abri','🧑‍🌾 Villageois posé sur une 🛖 Maison avant la nuit · 1 par maison'],
+ ['🪓','Équiper un outil','🪓 Hache ou ⛏️ Pioche posée sur un 🧑‍🌾 Villageois'],
+ ['🔒','Verrouiller','🔒 Verrou posé sur une 🛖 Maison'],
+ ['🥈','Armer le Chasseur','🥈 Balle d’argent sur le 🏹 Chasseur, puis le Chasseur sur un suspect'],
+ ['🔥','Bûcher','Un 🧑‍🌾 Villageois posé sur le 🔥 Bûcher'],
+ ['🏪','Vendre','Ressource, nourriture, outil ou animal posé sur le 🏪 Marché'],
+ ['🪙','Acheter','Touche le 🏪 Marché'],
+ ['🥚','Œufs et lait','🐔 Poule ou 🐐 Chèvre posée sur un 🚧 Enclos'],
+ ['🧪','Potion de mort','🧪 Sorcière posée sur un 🧑‍🌾 Villageois'],
+ ['❄️','Chauffage (hiver)','Chaque nuit d’hiver : 1 🪵 Bois pour 2 habitants, pris automatiquement']
+];
+let recCat='Tout',recQ='';
+function recipes(){
+ const items=[...R.map(r=>{const parts=[];for(const k in r.need)parts.push(part(k,r.need[k]));if(r.multi)parts.push(part(r.multi,1)+' (une ou plusieurs)');
+   const t=r.o.startsWith('Au hasard')?r.l:r.o;return{c:catOf(r),i:outOf(r),t,s:r.t+' s',x:parts.join(' + ')+(r.o.startsWith('Au hasard')?' → '+r.o.toLowerCase():'')}}),
+  ...ACTS.map(a=>({c:'Actions',i:a[0],t:a[1],s:'',x:a[2]}))];
+ modal('Recettes',`<input id="rq" type="search" placeholder="Chercher : maison, pain, lingot…" autocomplete="off"><div id="rcats">${CATS.map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div><div id="rlist"></div>`,[{t:'Fermer',v:1,c:'p'}]);
+ const draw=()=>{
+  const q=recQ.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  const f=items.filter(it=>(recCat==='Tout'||it.c===recCat)&&(!q||(it.t+' '+it.x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q)));
+  $('#rlist').innerHTML=f.map(it=>`<div class="re"><span class="ri">${it.i}</span><div><b>${esc(it.t)}</b>${it.s?` <small>${it.s}</small>`:''}<div class="ing">${esc(it.x)}</div></div></div>`).join('')||'<p>Aucune recette trouvée.</p>';
+  document.querySelectorAll('#rcats button').forEach(b=>b.classList.toggle('on',b.dataset.c===recCat));
+ };
+ $('#rq').value=recQ;
+ $('#rq').oninput=e=>{recQ=e.target.value;if(recQ)recCat='Tout';draw()};
+ $('#rcats').onclick=e=>{const b=e.target.closest('button');if(!b)return;recCat=b.dataset.c;draw()};
+ draw();
+}
+function help(menu){
+ return modal('Dernier Camp',`<p>Tu guides les habitants de Thiercelieux. Fais glisser les cartes les unes sur les autres pour récolter, explorer et construire. Touche une carte pour la lire.</p>
+<p><b>Chaque journée dure 100 s.</b> À la nuit, chaque habitant mange 2 repas. Sans nourriture, il meurt. Elle pourrit si elle n'est pas rangée dans un entrepôt.</p>
+<p><b>Les voyageurs</b> arrivent du bourg ou le matin. Nourris-les pour qu'ils restent… mais à partir de 4 habitants, des <b>loups-garous</b> se cachent parmi eux. Méfie-toi de l’<b>Infect Père des Loups</b>, qui transforme un villageois en loup, et du <b>Loup Blanc</b>, qui tue une nuit sur deux, même les autres loups.</p>
+<p><b>De nouveaux lieux</b> se découvrent en explorant ou au marché : le 🐸 Marais, les 🏯 Ruines du château et le 🪦 Cimetière. Ils rapportent gros, mais on peut y mourir.</p>
+<p><b>Travailler à plusieurs</b> : empile jusqu’à 4 villageois sur une même tâche. Chaque aide ajoute 75 % de vitesse.</p>
+<p><b>Le prestige</b> : après la victoire, recommence avec un héritage permanent, mais un jeu plus dur à chaque étoile.${LV()?` Tu es au prestige ★${LV()}. Héritages : ${META.her.map(id=>HER.find(x=>x.id===id)?.n).filter(Boolean).join(', ')||'aucun'}.`:''}</p>
+<p><b>Le collecteur du seigneur</b> passe au début de chaque saison : paie en pièces ou en nourriture, ou refuse (moral −20, impôt suivant plus lourd).</p>
+<p><b>Les imprévus</b> : incendies, voleurs, épidémies, tempêtes… et parfois une caravane généreuse. Les animaux mangent aussi (1 repas chacun), un entrepôt ne protège que 10 cartes, et en hiver chaque habitant mange 3 repas.</p>
+<p><b>La malédiction</b> : à la pleine lune, un villageois peut devenir loup en secret, même dans un petit village.</p>
+<p><b>Les saisons</b> durent 5 jours : 🌸 printemps, ☀️ été, 🍂 automne, ❄️ hiver. En hiver, les cultures gèlent et chaque nuit il faut <b>1 bois pour 2 habitants</b>, sinon le froid peut tuer.</p>
+<p><b>La peur</b> fait baisser le moral chaque nuit. Trop bas, les villageois s’enfuient.</p>
+<p>Un loup a faim tous les 2 ou 3 jours. Les maisons, le Salvateur et le bétail peuvent détourner son attaque. À la <b>pleine lune</b> (tous les 6 jours), ils frappent à coup sûr.</p>
+<p><b>Après chaque victime</b>, le village vote et accuse quelqu'un ⚖️ (les loups votent aussi, contre un innocent). À toi de suivre le vote ou non : ignorer le vote et brûler un innocent fait chuter le moral (−30), suivre le vote et se tromper fait moins mal (−15). Si personne n'est désigné avant la nuit, la foule brûle l'accusé.</p>
+<p><b>Une maison = un villageois.</b> Seuls les villageois <b>posés sur une maison quand la nuit tombe</b> sont protégés. Ceux qui travaillent encore dehors sont à la merci des loups.</p>
+<p><b>Le marché 🏪</b> achète tes surplus contre des pièces. Touche-le pour acheter des lots de cartes.</p>
+<p><b>Les objectifs</b> donnent des récompenses. Le dernier libère Thiercelieux.</p>
+<p>La partie est perdue quand les loups sont aussi nombreux que les villageois.</p>`,menu?[...(S.won?[{t:'Prestige ★'+(LV()+1),v:'prest',c:'p'}]:[]),{t:'Recommencer',v:'new',c:'d'},{t:'Fermer',v:1,c:'p'}]:[{t:'Commencer',v:1,c:'p'}]);
+}
+$('#bPause').onclick=()=>{S.paused=!S.paused};
+$('#bSpeed').onclick=()=>{S.speed=S.speed===1?2:S.speed===2?3:1};
+$('#bLog').onclick=()=>modal('Journal',`<div class="log">${S.log.map(l=>`<p><em>Jour ${l.d}</em> · ${esc(l.m)}</p>`).join('')||'<p>Rien pour l’instant.</p>'}</div>`,[{t:'Fermer',v:1,c:'p'}]);
+$('#bRec').onclick=recipes;
+$('#bHelp').onclick=async()=>{const r=await help(true);if(r==='prest'){prestige();return}if(r==='new'){const ok=await modal('Recommencer ?','<p>La partie en cours sera perdue.</p>',[{t:'Annuler',v:0},{t:'Nouvelle partie',v:1,c:'d'}]);if(ok)newGame()}};
+$('#bQ').onclick=quests;
+
+/* ---------- Marché ---------- */
+const coins=()=>Object.values(S.cards).filter(c=>c.type==='piece');
+const has=t=>Object.values(S.cards).some(c=>c.type===t);
+const mkt=()=>S.stacks.find(s=>s.cards.some(id=>S.cards[id].type==='marche'));
+function giveCoins(n,near){
+ if(n<=0)return;
+ let s=S.stacks.find(s=>s.cards.length<20&&s.cards.every(id=>S.cards[id].type==='piece'));
+ if(!s){const a=near||mkt()||{x:WW/2,y:WH/2};const p=findSpot(a.x+CW+8,a.y);s=addStack([],p.x,p.y)}
+ for(let i=0;i<n;i++)s.cards.push(mk('piece').id);
+}
+function pay(n){const cs=coins();if(cs.length<n)return false;cs.slice(0,n).forEach(c=>removeCard(c.id));return true}
+async function shop(){
+ for(;;){
+  const have=coins().length;
+  const r=await modal('Le marché',`<p>Tu as <b>${have} pièce${have>1?'s':''}</b>. Pour vendre, pose tes cartes sur le marché.</p><div class="log">${PACKS.map(p=>`<p><b>${p.n}</b> · ${p.c} 🪙<br>${p.d}</p>`).join('')}</div>`,
+   [...PACKS.map((p,i)=>({t:`${p.n} (${p.c})`,v:i,c:have>=p.c?'p':''})),{t:'Fermer',v:-1}]);
+  if(r<0||r==null)return;
+  const pk=PACKS[r];
+  if(!pay(pk.c)){toast('Pas assez de pièces.');continue}
+  const s=mkt();pk.g().forEach(t=>gain(s,t));
+  log(`Achat au marché : ${pk.n}.`);toast(`Acheté : ${pk.n}.`);save();
+ }
+}
+
+/* ---------- Lieux ---------- */
+function gain(s,k){
+ if(k==='lieu'){const f=LIEUX.filter(t=>!has(t));if(!f.length){spawnNear(s,'bois');return}const t=pick(f);spawnNear(s,t);toast(`Nouveau lieu découvert : ${T[t].n} !`);log(`Découverte : ${T[t].n}.`);return}
+ if(k==='rien'){toast('L’expédition revient bredouille.');return}
+ if(k==='pieces'){const n=2+Math.floor(rnd()*4);giveCoins(n,s);toast(`Un petit trésor : ${n} pièces !`);return}
+ if(k==='indice'){
+  const ps=persons().filter(p=>!p.known&&!p.innoc);if(!ps.length){toast('Les tombes restent muettes.');return}
+  const w=wolves().filter(p=>!p.known);
+  let m;
+  if(w.length&&rnd()<.35)m=strongClue(pick(w));
+  else{const v=pick(ps);if(v.role==='loup'&&rnd()<.5){v.known=true;m=`Une vieille épitaphe porte le nom de ${v.name}… marqué d’une griffe. C’est ${roleTxt(v)} !`}else if(v.role!=='loup'){v.innoc=true;m=`Un fantôme bienveillant veille sur ${v.name} : il ou elle est innocent(e).`}else m='Un hurlement lointain glace le sang. Rien de plus.';refresh(v)}
+  toast(m);log('Cimetière : '+m);return}
+ spawnNear(s,k);
+}
+function voyage(s,table,risk,death){
+ const w=s.cards.map(id=>S.cards[id]).find(isP);
+ if(table===CIMET&&wolves().length&&w&&w.role!=='loup'&&rnd()<.1){
+  log(`${w.name} a été attaqué(e) par un loup au cimetière.`);toast(`${w.name} a été attaqué(e) par un loup au cimetière !`);
+  moral(-10);S.mustBurn=true;ensureBucher();kill(w,`${w.name} a été dévoré(e) au cimetière.`).then(()=>{const t=villageVote();const a=S.cards[S.accused];if(a){log(`Le village a voté : ${t}. Il accuse ${a.name}.`);toast(`Le village accuse ${a.name} !`)}persons().forEach(refresh)});return}
+ if(w&&rnd()<risk){log(`${w.name} ${death}.`);toast(`${w.name} ${death}…`);moral(-8);kill(w,`${w.name} ${death}.`);return}
+ gain(s,loot(table));if(rnd()<.35)gain(s,loot(table));
+}
+
+/* ---------- Objectifs ---------- */
+const made=t=>S.st.made[t]||0;
+const QUESTS=[
+ {id:'maison',n:'Un toit',d:'Construire une maison',p:()=>[Object.values(S.cards).filter(isH).length,1],r:'3 pièces',g(){giveCoins(3)}},
+ {id:'pain',n:'Pain quotidien',d:'Obtenir un pain',p:()=>[made('pain'),1],r:'2 graines et 2 pièces',g(){const s=mkt();spawnNear(s,'graine');spawnNear(s,'graine');giveCoins(2)}},
+ {id:'pop4',n:'Bouches à nourrir',d:'Atteindre 4 habitants',p:()=>[persons().length,4],r:'Panier du fermier',g(){const s=mkt();PACKS[1].g().forEach(t=>spawnNear(s,t))}},
+ {id:'vente',n:'Marchand',d:'Vendre 10 cartes au marché',p:()=>[S.st.sold,10],r:'5 pièces',g(){giveCoins(5)}},
+ {id:'forge',n:'Forgeron',d:'Construire une forge',p:()=>[has('forge')||made('forge')?1:0,1],r:'2 lingots de fer',g(){const s=mkt();spawnNear(s,'lingot');spawnNear(s,'lingot')}},
+ {id:'equip',n:'Bien équipé',d:'Équiper 2 outils',p:()=>[S.st.equip,2],r:'4 pièces',g(){giveCoins(4)}},
+ {id:'loup',n:'Chasse aux loups',d:'Éliminer un loup-garou',p:()=>[S.st.wolves,1],r:'8 pièces',g(){giveCoins(8)}},
+ {id:'verrous',n:'Portes closes',d:'Verrouiller 3 maisons',p:()=>[Object.values(S.cards).filter(c=>isH(c)&&c.lock).length,3],r:'6 pièces',g(){giveCoins(6)}},
+ {id:'jour15',n:'Tenir bon',d:'Atteindre le jour 15',p:()=>[S.day,15],r:'10 pièces',g(){giveCoins(10)}},
+ {id:'loups3',n:'Meute décimée',d:'Éliminer 3 loups-garous',p:()=>[S.st.wolves,3],r:'Outil du forgeron',g(){spawnNear(mkt(),pick(['hache','pioche']))}},
+ {id:'pop10',n:'Un vrai village',d:'Atteindre 10 habitants',p:()=>[persons().length,10],r:'10 pièces',g(){giveCoins(10)}},
+ {id:'fin',n:'Libérer Thiercelieux',d:()=>`Construire la Grande Palissade (villageois, 5 lingots, 6 planches, 6 pierres, 2 peaux de loup), tenir jusqu’au jour ${winDay()} avec au moins ${winPop()} habitants, et qu’il ne reste aucun loup`,p:()=>[(has('palissade')?1:0)+(S.day>=winDay()?1:0)+(persons().length>=winPop()?1:0)+(has('palissade')&&S.day>=winDay()&&persons().length>=winPop()&&!wolves().length?1:0),4],r:'La victoire',g(){victory()}}
+];
+function checkQuests(){
+ if(!S.q)S.q={};
+ for(const q of QUESTS){if(S.q[q.id])continue;const [a,b]=q.p();if(a>=b){S.q[q.id]=1;moral(3);log(`Objectif accompli : ${q.n}. Récompense : ${q.r}.`);toast(`Objectif accompli : ${q.n} !`);q.g();save()}}
+}
+function victory(){
+ S.busy=true;S.won=true;
+ modal('Thiercelieux est libéré !',`<p>La Grande Palissade se dresse et plus aucun loup ne rôde parmi les habitants. Tu as libéré le village en <b>${S.day} jours</b>.</p><p><b>Prestige ★${LV()+1}</b> : recommence avec un héritage de ton choix, mais des loups plus nombreux, des pleines lunes plus fréquentes, plus de peur et une victoire plus longue à obtenir.</p><p>Tu peux aussi continuer cette partie et passer au prestige plus tard, depuis les Règles.</p>`,[{t:'Continuer',v:0},{t:'Prestige ★'+(LV()+1),v:1,c:'p'}]).then(r=>{S.busy=false;if(r)prestige()});
+}
+async function prestige(){
+ const left=HER.filter(x=>!META.her.includes(x.id)).sort(()=>rnd()-.5).slice(0,3);
+ S.busy=true;
+ let pick_=null;
+ if(left.length){pick_=await modal('Choisis un héritage',`<p>Il te suivra dans toutes tes prochaines parties.</p><div class="log">${left.map(x=>`<p><b>${x.n}</b><br>${x.d}</p>`).join('')}</div>`,left.map(x=>({t:x.n,v:x.id,c:'p'})))}
+ META.lvl=LV()+1;if(pick_)META.her.push(pick_);saveMeta();
+ newGame();
+}
+function quests(){
+ const rows=QUESTS.map(q=>{const [a,b]=q.p();const ok=S.q&&S.q[q.id];return`<p>${ok?'✅':'⬜'} <b>${q.n}</b>${ok?'':` · ${Math.min(a,b)}/${b}`}<br>${typeof q.d==='function'?q.d():q.d}<br><em>Récompense : ${q.r}</em></p>`}).join('');
+ modal('Objectifs',`<div class="log">${rows}</div>`,[{t:'Fermer',v:1,c:'p'}]);
+}
+
+/* ---------- Sauvegarde ---------- */
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}}
+window.claude?.hot?.snapshot?.(()=>S);
+window.addEventListener('resize',sizes);
+function start(data){
+ sizes();
+ let d=data&&data.cards?data:null;
+ if(!d){try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){d=null}}
+ if(d&&d.v===1&&d.cards){S=d;S.busy=false;if(!S.cam){S.stacks.forEach(s=>{s.x+=WW/2-200;s.y+=WH/2-280});S.cam={z:1,x:0,y:0};centerOn(WW/2,WH/2)}if(S.over){newGame()}
+  if(!S.st)S.st={made:{},sold:0,equip:0,wolves:0};if(!S.q)S.q={};if(S.q.fin)S.won=true;
+  if(!has('marche')){const b=S.stacks.find(s=>S.cards[s.cards[0]]?.type==='bourg')||{x:WW/2,y:WH/2};spawnAt(b.x+CW+12,b.y,'marche')}
+  for(const s of S.stacks.slice()){const i=s.cards.findIndex(id=>S.cards[id].type==='bucher');if(i>=0&&s.cards.length>1){const id=s.cards.splice(i,1)[0];const q=findSpot(s.x-CW-10,s.y);addStack([id],q.x,q.y)}}
+  for(const s of S.stacks.slice()){const r=S.cards[s.cards[0]];if(!isH(r))continue;const ps=s.cards.filter(id=>isP(S.cards[id]));
+   if(!r.res&&ps.length)r.res=ps[0];
+   for(const id of ps.slice(1)){s.cards.splice(s.cards.indexOf(id),1);const q=findSpot(s.x+CW+10,s.y);addStack([id],q.x,q.y)}}
+ }
+ else newGame();
+ requestAnimationFrame(loop);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
 </body>
 </html>
+
