@@ -133,6 +133,8 @@ svg.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-wid
 #rcats button{flex:none;min-height:38px;padding:0 14px;border-radius:19px;border:1px solid #4a3a4c;background:#ffffff08;font-weight:800;font-size:14px;color:var(--mut)}
 #rcats button.on{background:var(--txt);border-color:var(--txt);color:#17121a}
 #rlist .re{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #ffffff10}
+#rlist .ri img{width:40px;height:40px;object-fit:contain}
+img.em{height:1.35em;width:auto;vertical-align:-.32em;margin:0 1px}
 #rlist .ri{font-size:26px;width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:10px;background:linear-gradient(180deg,#f1e6cc,#dccba4);box-shadow:inset 0 0 0 2px #b59a6a}
 #rlist small{color:var(--gold);font-weight:700}
 #rlist .ing{font-size:15px;color:var(--mut)}
@@ -464,11 +466,18 @@ function update(dt){
 
 /* ---------- Rendu ---------- */
 const IMGS={};let imgT=0;
-function art(key,emo){
+function art(key,emo,cls){
  const st=IMGS[key];
- if(st===true)return`<img src="images/${key}.png" alt="">`;
+ if(st===true)return`<img${cls?` class="${cls}"`:''} src="images/${key}.png" alt="">`;
  if(st===undefined){IMGS[key]=0;const im=new Image();im.onload=()=>{IMGS[key]=true;clearTimeout(imgT);imgT=setTimeout(()=>Object.values(S.cards).forEach(refresh),50)};im.onerror=()=>{IMGS[key]=false};im.src=`images/${key}.png`}
  return emo;
+}
+// remplace les émojis connus d'un texte par tes images (si elles existent)
+let EMAP=null,ERE=null;
+function richText(s){
+ if(!EMAP){EMAP=new Map();for(const k in T)if(!EMAP.has(T[k].i))EMAP.set(T[k].i,k);for(const r in ROLES)EMAP.set(ROLES[r].i,r==='villageois'?'villageois':'role-'+r);EMAP.set('🧑‍🌾','villageois');
+  ERE=new RegExp([...EMAP.keys()].sort((a,b)=>b.length-a.length).map(e=>e.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'gu')}
+ return String(s).replace(ERE,e=>art(EMAP.get(e),e,'em'));
 }
 function cardHTML(c){
  const d=T[c.type];let hd=HD[d.k],h=d.n,i=art(c.type,d.i),sub='',bd='';
@@ -933,7 +942,7 @@ async function tax(){
 /* ---------- Fenêtres ---------- */
 let modalOpen=false;
 function modal(title,html,btns){return new Promise(res=>{
- modalOpen=true;$('#mt').textContent=title;$('#mb').innerHTML=html;$('#mbox').scrollTop=0;
+ modalOpen=true;$('#mt').textContent=title;$('#mb').innerHTML=richText(html);$('#mbox').scrollTop=0;
  const b=$('#mbtn');b.innerHTML='';
  btns.forEach(o=>{const e=document.createElement('button');e.textContent=o.t;if(o.c)e.className=o.c;e.onclick=()=>{$('#modal').classList.remove('on');modalOpen=false;res(o.v)};b.appendChild(e)});
  $('#modal').classList.add('on');
@@ -961,12 +970,12 @@ function info(c){
  }
  modal(t,h,[{t:'Fermer',v:1,c:'p'}]);
 }
-const ic=k=>k==='worker'?'🧑‍🌾':T[k].i;
+const ic=k=>k==='worker'?art('villageois','🧑‍🌾','em'):art(k,T[k].i,'em');
 const nm=k=>k==='worker'?'Villageois':T[k].n;
 const part=(k,n)=>`${ic(k)} ${nm(k)}${n>1?' ×'+n:''}`;
 const CATS=['Tout','Récolte','Lieux','Matériaux','Construction','Nourriture','Forge','Actions'];
 const catOf=r=>({'Coupe du bois':'Récolte','Taille de pierre':'Récolte','Cueillette':'Récolte','Exploration':'Récolte','Expédition':'Récolte','Extraction':'Récolte','Traversée du marais':'Lieux','Fouille des ruines':'Lieux','Veillée au cimetière':'Lieux','Sciage':'Matériaux','Charbonnage':'Matériaux','Fonte':'Matériaux','Cuisson':'Nourriture','Boulangerie':'Nourriture','Culture':'Nourriture','Forgeage':'Forge'})[r.l]||'Construction';
-const outOf=r=>{const m=/spawnNear\(s,'(\w+)'\)/.exec(r.run.toString());if(m)return T[m[1]].i;const k=Object.keys(r.need).find(k=>k!=='worker');return T[k].i};
+const outOf=r=>{const m=/spawnNear\(s,'(\w+)'\)/.exec(r.run.toString());if(m)return art(m[1],T[m[1]].i);const k=Object.keys(r.need).find(k=>k!=='worker');return art(k,T[k].i)};
 const ACTS=[
  ['📜','Parchemin ancien','📜 Parchemin posé sur un 🧑‍🌾 Villageois : révèle son camp'],
  ['🤒','Soigner un malade','1 🪷 Herbe médicinale posée sur un villageois malade'],
@@ -988,13 +997,14 @@ const ACTS=[
 let recCat='Tout',recQ='';
 function recipes(){
  const items=[...R.map(r=>{const parts=[];for(const k in r.need)parts.push(part(k,r.need[k]));if(r.multi)parts.push(part(r.multi,1)+' (une ou plusieurs)');
-   const t=r.o.startsWith('Au hasard')?r.l:r.o;return{c:catOf(r),i:outOf(r),t,s:r.t+' s',x:parts.join(' + ')+(r.o.startsWith('Au hasard')?' → '+r.o.toLowerCase():'')}}),
-  ...ACTS.map(a=>({c:'Actions',i:a[0],t:a[1],s:'',x:a[2]}))];
+   const t=r.o.startsWith('Au hasard')?r.l:r.o;const ex=r.o.startsWith('Au hasard')?' → '+esc(r.o.toLowerCase()):'';const q=[...Object.keys(r.need),r.multi||''].map(k=>k&&nm(k)).join(' ')+' '+r.o;
+   return{c:catOf(r),i:outOf(r),t,s:r.t+' s',x:parts.join(' + ')+ex,q}}),
+  ...ACTS.map(a=>({c:'Actions',i:richText(a[0]),t:a[1],s:'',x:richText(esc(a[2])),q:a[2]}))];
  modal('Recettes',`<input id="rq" type="search" placeholder="Chercher : maison, pain, lingot…" autocomplete="off"><div id="rcats">${CATS.map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div><div id="rlist"></div>`,[{t:'Fermer',v:1,c:'p'}]);
  const draw=()=>{
   const q=recQ.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-  const f=items.filter(it=>(recCat==='Tout'||it.c===recCat)&&(!q||(it.t+' '+it.x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q)));
-  $('#rlist').innerHTML=f.map(it=>`<div class="re"><span class="ri">${it.i}</span><div><b>${esc(it.t)}</b>${it.s?` <small>${it.s}</small>`:''}<div class="ing">${esc(it.x)}</div></div></div>`).join('')||'<p>Aucune recette trouvée.</p>';
+  const f=items.filter(it=>(recCat==='Tout'||it.c===recCat)&&(!q||(it.t+' '+it.q).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q)));
+  $('#rlist').innerHTML=f.map(it=>`<div class="re"><span class="ri">${it.i}</span><div><b>${esc(it.t)}</b>${it.s?` <small>${it.s}</small>`:''}<div class="ing">${it.x}</div></div></div>`).join('')||'<p>Aucune recette trouvée.</p>';
   document.querySelectorAll('#rcats button').forEach(b=>b.classList.toggle('on',b.dataset.c===recCat));
  };
  $('#rq').value=recQ;
@@ -1051,8 +1061,9 @@ function cardDesc(k){
  return parts.join(' ')||'Carte spéciale.';
 }
 function codex(){
- const roles=RINFO.map(([c,i,n,d])=>({c,i,n,d}));
- const cards=Object.keys(T).filter(k=>k!=='villageois').map(k=>({c:{person:'Village',food:'Nourriture',res:'Ressource',loc:'Lieu',bld:'Bâtiment',animal:'Animal',visitor:'Village',junk:'Déchet',special:'Spécial',tool:'Objet',coin:'Monnaie'}[T[k].k]||'',i:T[k].i,n:T[k].n,d:cardDesc(k)}));
+ const RK={'Simple villageois':'villageois','Idiot du village':'role-idiot','Loup-garou':'role-loup','Infect Père des Loups':'role-infect','Loup Blanc':'role-loupblanc'};for(const r in ROLES)RK[ROLES[r].n]=RK[ROLES[r].n]||'role-'+r;
+ const roles=RINFO.map(([c,i,n,d])=>({c,i:RK[n]?art(RK[n],i):i,n,d}));
+ const cards=Object.keys(T).filter(k=>k!=='villageois').map(k=>({c:{person:'Village',food:'Nourriture',res:'Ressource',loc:'Lieu',bld:'Bâtiment',animal:'Animal',visitor:'Village',junk:'Déchet',special:'Spécial',tool:'Objet',coin:'Monnaie'}[T[k].k]||'',i:art(k,T[k].i),n:T[k].n,d:cardDesc(k)}));
  modal('Rôles & cartes',`<input id="rq" type="search" placeholder="Chercher un rôle ou une carte…" autocomplete="off"><div id="rcats"><button data-c="Rôles">Rôles</button><button data-c="Cartes">Cartes</button></div><div id="rlist"></div>`,[{t:'Fermer',v:1,c:'p'}]);
  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  const draw=()=>{
@@ -1060,7 +1071,7 @@ function codex(){
   const f=src.filter(x=>!q||norm(x.n+' '+x.d).includes(q));
   let last='';
   $('#rlist').innerHTML=f.map(x=>{const head=cxTab==='Rôles'&&x.c!==last?`<p style="margin:12px 0 2px;color:var(--gold);font-weight:800">${x.c==='Loups'?'Camp des loups':'Camp du village'}</p>`:'';last=x.c;
-   return head+`<div class="re"><span class="ri">${x.i}</span><div><b>${esc(x.n)}</b>${cxTab==='Cartes'&&x.c?` <small>${x.c}</small>`:''}<div class="ing">${esc(x.d)}</div></div></div>`}).join('')||'<p>Rien trouvé.</p>';
+   return head+`<div class="re"><span class="ri">${x.i}</span><div><b>${esc(x.n)}</b>${cxTab==='Cartes'&&x.c?` <small>${x.c}</small>`:''}<div class="ing">${richText(esc(x.d))}</div></div></div>`}).join('')||'<p>Rien trouvé.</p>';
   document.querySelectorAll('#rcats button').forEach(b=>b.classList.toggle('on',b.dataset.c===cxTab));
  };
  $('#rq').value=cxQ;
@@ -1159,6 +1170,7 @@ window.claude?.hot?.snapshot?.(()=>S);
 window.addEventListener('resize',sizes);
 function start(data){
  sizes();
+ for(const k in T)art(k,'');for(const r in ROLES)art('role-'+r,'');['role-infect','role-loupblanc'].forEach(k=>art(k,''));
  let d=data&&data.cards?data:null;
  if(!d){try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){d=null}}
  if(d&&d.v===1&&d.cards){S=d;S.busy=false;if(!S.cam){S.stacks.forEach(s=>{s.x+=WW/2-200;s.y+=WH/2-280});S.cam={z:1,x:0,y:0};centerOn(WW/2,WH/2)}if(S.over){newGame()}
