@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Dernier Camp</title>
 <meta name="claude:search" content="Jeu de cartes de survie dans l'esprit de Stacklands mêlé au Loup-Garou de Thiercelieux. On empile des cartes de villageois sur des arbres, rochers, la forêt ou le bourg pour récolter, construire et nourrir le village, pendant que des loups-garous cachés parmi les nouveaux venus attaquent la nuit. Après chaque victime, il faut envoyer un suspect au bûcher. Ambiance gothique sombre, plateau nocturne et cartes en parchemin, pensé pour téléphone, avec un grand terrain qu'on déplace et qu'on zoome.">
+<meta name="theme-color" content="#17121a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dernier Camp">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;700;800&display=swap">
 <style>
@@ -327,7 +335,7 @@ function options(){
  $('#olist').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const k=b.dataset.k;META.opt=META.opt||{};META.opt[k]=!opt(k);saveMeta();draw()};
 }
 const moonP=()=>Math.max(4,6-Math.floor(LV()/2));
-const winDay=()=>30+5*LV(),winPop=()=>8+LV();
+const winDay=()=>30+5*LV(),winPop=()=>8+LV(),winWolves=()=>3+LV();
 const HER=[
  {id:'maison',n:'Maison de famille',d:'Commencer avec une maison.',a:sp=>sp('maison')},
  {id:'conserves',n:'Garde-manger',d:'Commencer avec 4 conserves.',a:sp=>{for(let i=0;i<4;i++)sp('conserve')}},
@@ -1141,7 +1149,7 @@ const QUESTS=[
  {id:'jour15',n:'Tenir bon',d:'Atteindre le jour 15',p:()=>[S.day,15],r:'10 pièces',g(){giveCoins(10)}},
  {id:'loups3',n:'Meute décimée',d:'Éliminer 3 loups-garous',p:()=>[S.st.wolves,3],r:'Outil du forgeron',g(){spawnNear(mkt(),pick(['hache','pioche']))}},
  {id:'pop10',n:'Un vrai village',d:'Atteindre 10 habitants',p:()=>[persons().length,10],r:'10 pièces',g(){giveCoins(10)}},
- {id:'fin',n:'Libérer Thiercelieux',d:()=>`Construire la Grande Palissade (villageois, 5 lingots, 6 planches, 6 pierres, 2 peaux de loup), tenir jusqu’au jour ${winDay()} avec au moins ${winPop()} habitants, et qu’il ne reste aucun loup`,p:()=>[(has('palissade')?1:0)+(S.day>=winDay()?1:0)+(persons().length>=winPop()?1:0)+(has('palissade')&&S.day>=winDay()&&persons().length>=winPop()&&!wolves().length?1:0),4],r:'La victoire',g(){victory()}}
+ {id:'fin',n:'Libérer Thiercelieux',d:()=>'Remplir toutes ces conditions en même temps :',sub:()=>[[`Grande Palissade construite (villageois, 5 lingots, 6 planches, 6 pierres, 2 peaux de loup)`,has('palissade')],[`Atteindre le jour ${winDay()} (jour ${S.day})`,S.day>=winDay()],[`Avoir au moins ${winPop()} habitants (${persons().length})`,persons().length>=winPop()],[`Avoir éliminé au moins ${winWolves()} loups-garous (${S.st.wolves})`,S.st.wolves>=winWolves()],['Plus aucun loup dans le village',has('palissade')&&!wolves().length]],p:()=>{const s=QUESTS.find(q=>q.id==='fin').sub();return[s.every(x=>x[1])?5:Math.min(4,s.filter(x=>x[1]).length),5]},r:'La victoire',g(){victory()}}
 ];
 function checkQuests(){
  if(!S.q)S.q={};
@@ -1160,7 +1168,7 @@ async function prestige(){
  newGame();
 }
 function quests(){
- const rows=QUESTS.map(q=>{const [a,b]=q.p();const ok=S.q&&S.q[q.id];return`<p>${ok?'✅':'⬜'} <b>${q.n}</b>${ok?'':` · ${Math.min(a,b)}/${b}`}<br>${typeof q.d==='function'?q.d():q.d}<br><em>Récompense : ${q.r}</em></p>`}).join('');
+ const rows=QUESTS.map(q=>{const [a,b]=q.p();const ok=S.q&&S.q[q.id];return`<p>${ok?'✅':'⬜'} <b>${q.n}</b>${ok?'':` · ${Math.min(a,b)}/${b}`}<br>${typeof q.d==='function'?q.d():q.d}${q.sub&&!ok?q.sub().map(([t,o])=>`<br>${o?'✔️':'✖️'} ${esc(t)}`).join(''):''}<br><em>Récompense : ${q.r}</em></p>`}).join('');
  modal('Objectifs',`<div class="log">${rows}</div>`,[{t:'Fermer',v:1,c:'p'}]);
 }
 
@@ -1186,6 +1194,8 @@ function start(data){
  else newGame();
  requestAnimationFrame(loop);
 }
+// installation sur le téléphone (seulement sur ton site, pas dans Claude)
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>

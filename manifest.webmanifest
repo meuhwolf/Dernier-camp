@@ -1,0 +1,17 @@
+{
+  "name": "Dernier Camp",
+  "short_name": "Dernier Camp",
+  "description": "Jeu de cartes de survie façon Stacklands mêlé au Loup-Garou de Thiercelieux.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e0b10",
+  "theme_color": "#17121a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
