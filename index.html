@@ -191,6 +191,24 @@ img.em{height:1.35em;width:auto;vertical-align:-.32em;margin:0 1px}
 .si.out .pr{text-decoration:line-through}
 .si.no .pr{background:#4a3a4c;color:var(--mut)}
 #mbox .sh-tip{font-size:14px;color:var(--mut);margin-top:12px}
+#tut{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:8500;display:none;background:linear-gradient(180deg,#2b2030f5,#17111af5);border:1px solid var(--moon,#d9b25a);border-radius:16px;padding:14px 14px 12px;box-shadow:0 10px 30px #000c;color:var(--txt);max-width:560px;margin:0 auto}
+#tut.on{display:block;animation:tutin .3s}
+#modal.on~#tut{display:none}
+@keyframes tutin{from{transform:translateY(12px);opacity:0}}
+#tutx{font-size:16px;line-height:1.4}#tutx b{color:#f1dca6}#tutx small{color:var(--mut)}
+#tutb{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+#tutb button{min-height:42px;border-radius:12px;font-weight:800;font-size:15px;padding:0 16px;border:1px solid #4a3a4c;background:#ffffff0a;color:var(--mut)}
+#tutb button.p{background:linear-gradient(180deg,#ece0c4,#cdb98e);border-color:#ece0c4;color:#1b141e}
+.c.tutc{outline:3px solid #f1dca6;outline-offset:3px;animation:tutp 1.1s infinite}
+.tuth{outline:3px solid #f1dca6!important;outline-offset:2px;border-radius:12px;animation:tutp 1.1s infinite}
+@keyframes tutp{50%{outline-color:#f1dca600}}
+#fbk .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+#fbk .chips button{min-height:38px;padding:0 14px;border-radius:19px;border:1px solid #4a3a4c;background:#ffffff08;font-weight:800;font-size:14px;color:var(--mut)}
+#fbk .chips button.on{background:var(--txt);border-color:var(--txt);color:#17121a}
+#fbk .stars{font-size:30px;letter-spacing:4px;margin:4px 0 10px}#fbk .stars span{cursor:pointer;opacity:.3}#fbk .stars span.on{opacity:1}
+#fbk textarea,#fbk input{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid #4a3a4c;background:#0006;color:var(--txt);padding:10px 12px;font:inherit;font-size:16px}
+#fbk textarea{min-height:120px;resize:vertical}
+#fbk small{color:var(--mut)}
 #mbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 #mbtn button{flex:1 1 140px;min-height:48px;border-radius:12px;border:1px solid #4a3a4c;background:#ffffff0a;font-weight:800;font-size:16px;color:var(--txt)}
 #mbtn button.p{background:linear-gradient(180deg,#ece0c4,#cdb98e);border-color:#ece0c4;color:#1b141e}
@@ -204,10 +222,12 @@ img.em{height:1.35em;width:auto;vertical-align:-.32em;margin:0 1px}
   <button id="bHelp"><svg viewBox="0 0 24 24"><path d="M19 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 9.5 10.5z"/><path d="M14 4.5l.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5L12 6l1.5-.5z"/></svg>Règles</button>
 </nav>
 <div id="modal"><div id="mbox"><h2 id="mt"></h2><div id="mb"></div><div id="mbtn"></div></div></div>
+<div id="tut"><div id="tutx"></div><div id="tutb"></div></div>
 
 <script>
 {
 const GEN=window.__dcGen=(window.__dcGen||0)+1;
+const VER='19 décembre (soir)';
 const $=s=>document.querySelector(s);
 const board=$('#board');
 const rnd=Math.random,pick=a=>a[Math.floor(rnd()*a.length)];
@@ -436,9 +456,11 @@ function findSpot(x0,y0){
 }
 // les ressources identiques produites près d'un tas s'empilent dessus
 const PILE=['res','food','coin','junk','tool','water'];
+const PILE_LOC=['arbre','rocher'];
 function pileNear(s,type){
- if(!PILE.includes(T[type].k))return null;
- let best=null,bd=CW*3.6;
+ const lc=PILE_LOC.includes(type);
+ if(!PILE.includes(T[type].k)&&!lc)return null;
+ let best=null,bd=lc?CW*7:CW*5;
  for(const o of S.stacks){if(o===s||(drag&&drag.ds===o)||o.cards.length>=20)continue;
   if(!o.cards.every(id=>S.cards[id].type===type))continue;
   const d=Math.hypot(o.x-s.x,o.y-s.y);if(d<bd){bd=d;best=o}}
@@ -486,7 +508,7 @@ function autoRoute(s,type){
  return (type==='bois'&&near.find(o=>rootT(o)==='scierie'&&o.cards.length<21&&only(o,['scierie','bois','villageois'])))
   ||(type==='ble'&&near.find(o=>rootT(o)==='feu'&&o.cards.length<20&&only(o,['feu','ble','villageois'])))
   ||((k==='food'||k==='water')&&near.find(o=>rootT(o)==='entrepot'&&o.cards.length-1<10))
-  ||(PILE.includes(k)&&near.find(o=>o.cards.length<20&&only(o,[type])))
+  ||((PILE.includes(k)||PILE_LOC.includes(type))&&near.find(o=>o.cards.length<20&&only(o,[type])))
   ||null;
 }
 function spawnNear(s,type,extra){if(S.st)S.st.made[type]=(S.st.made[type]||0)+1;
@@ -513,7 +535,8 @@ function newGame(){
  for(const id of META.her){const hh=HER.find(x=>x.id===id);if(hh)hh.a(sp)}
  log(LV()?`Prestige ★${LV()} : Thiercelieux est à reconstruire. Les loups sont plus nombreux.`:'Jeanne et Pierre s’installent dans le hameau abandonné de Thiercelieux.');
  save();
- if(!S.seenHelp){S.seenHelp=true;help()}
+ if(!META.tutDone){S.seenHelp=true;tutorial()}
+ else if(!S.seenHelp){S.seenHelp=true;help()}
 }
 
 /* ---------- Correspondance des piles ---------- */
@@ -559,7 +582,7 @@ function fits(r,cnt){
 /* ---------- Boucle ---------- */
 let ACT=new Set();
 function update(dt){
- S.t+=dt;
+ if(S.tut==null)S.t+=dt;
  ACT=assignAll();
  if(S.t>=DAY*.82&&S.dusk!==S.day){S.dusk=S.day;const out=persons().filter(p=>{const st=stackOf(p.id);return!isH(S.cards[st?.cards[0]])}).length;const hn=Object.values(S.cards).filter(isH).length;if(hn)toast(`La nuit tombe : ${out?out+' villageois dehors. Rentre-les dans les maisons !':'tout le monde est à l’abri.'}`)}
  S.qt=(S.qt||0)+dt;if(S.qt>1){S.qt=0;checkQuests();newRecipes()}
@@ -915,7 +938,7 @@ function checkEnd(){
   const m=inn===0&&w===0?'Thiercelieux est désert.':'Les loups-garous sont maintenant aussi nombreux que les villageois. Thiercelieux est tombé.';
   log(m);save();
   const last=S.log.filter(l=>l.d===S.day).slice(0,6).reverse();
-  modal('Fin de la partie',`<p>${m}</p><p>Tu as tenu <b>${S.day} jour${S.day>1?'s':''}</b>.</p>${last.length?`<p><b>Ce qui s’est passé :</b></p><div class="log">${last.map(l=>`<p>${esc(l.m)}</p>`).join('')}</div>`:''}`,[{t:'Nouvelle partie',v:1,c:'p'}]).then(()=>newGame());
+  modal('Fin de la partie',`<p>${m}</p><p>Tu as tenu <b>${S.day} jour${S.day>1?'s':''}</b>.</p>${last.length?`<p><b>Ce qui s’est passé :</b></p><div class="log">${last.map(l=>`<p>${esc(l.m)}</p>`).join('')}</div>`:''}`,[{t:'💬 Donner mon avis',v:2},{t:'Nouvelle partie',v:1,c:'p'}]).then(async r=>{if(r===2)await feedback();newGame()});
   return true}
  return false;
 }
@@ -1220,8 +1243,75 @@ function recipes(){
  $('#rlist').onclick=e=>{if(e.target.closest('.rback')){recOpen=null;draw();return}const b=e.target.closest('.rgrid .mc');if(b){recOpen=b.dataset.id;draw()}};
  draw();
 }
+
+/* ---------- Tutoriel ---------- */
+const cnt=t=>Object.values(S.cards).filter(c=>c.type===t).length;
+const withT=ts=>S.stacks.some(s=>ts.every(t=>s.cards.some(id=>S.cards[id].type===t)));
+const TUT=[
+ {x:'<b>Bienvenue à Thiercelieux !</b><br>Tu guides les derniers habitants d’un hameau. Il faut les nourrir, leur donner à boire… et démasquer les <b>loups-garous</b> cachés parmi eux.<br><small>Le temps est arrêté pendant ce tutoriel.</small>'},
+ {x:'Tout se joue en <b>empilant des cartes</b>.<br>Fais glisser un <b>villageois</b> sur le <b>Puits</b> ⛲.',h:['villageois','puits'],d:()=>withT(['villageois','puits'])},
+ {x:'Bravo ! Il puise de l’eau : la barre au-dessus montre l’avancée.<br>Attends que le <b>seau d’eau</b> 🪣 sorte.',h:['puits'],b:()=>cnt('seau'),d:b=>cnt('seau')>b},
+ {x:'Chaque nuit, chaque habitant <b>mange 2 repas</b> et <b>boit 1 seau</b>.<br>En haut, <b>Repas</b> et <b>Eau</b> montrent ta réserve / ce qu’il faudra cette nuit. S’ils deviennent rouges, attention !',sel:['#chFood','#chWat']},
+ {x:'Pose l’autre villageois sur le <b>Buisson</b> 🌿 pour cueillir des <b>baies</b>.',h:['villageois','buisson'],b:()=>cnt('baie'),d:b=>cnt('baie')>b},
+ {x:'La <b>Forêt</b> 🌲 et le <b>Bourg</b> 🏘️ s’explorent aussi avec un villageois : bois, arbres, rochers, voyageurs, nouveaux lieux…<br>Essaie : pose un villageois sur la Forêt.',h:['foret','bourg'],d:()=>withT(['villageois','foret'])||withT(['villageois','bourg'])},
+ {x:'<b>Touche une carte</b> pour lire à quoi elle sert.<br>Le menu <b>Recettes</b> montre tout ce que tu peux fabriquer : feu de camp, maisons, scierie, ferme…',sel:['#bRec']},
+ {x:'🐺 Parmi les voyageurs qui rejoignent le village se cachent des <b>loups-garous</b>. Ils attaquent la nuit.<br>Après une attaque, le village doit envoyer quelqu’un au <b>bûcher</b> 🔥. Choisis bien : la Voyante, le Renard ou le parchemin aident à trouver les loups.'},
+ {x:'🛖 Construis des <b>maisons</b> et pose un villageois dessus <b>avant la nuit</b> : il y sera à l’abri. Une maison par villageois.'},
+ {x:'La journée avance avec la barre en haut. <b>⏸</b> met en pause, <b>×1</b> change la vitesse.<br>Le temps repart maintenant. <b>Bonne chance !</b><br><small>Tu peux revoir ce tutoriel ou donner ton avis dans Règles.</small>',sel:['#trk','#bPause','#bSpeed'],last:1}
+];
+let tutTimer=null;
+function tutorial(){S.tut=0;S.tutB=null;save();tutShow()}
+function tutEnd(){S.tut=null;META.tutDone=true;saveMeta();save();$('#tut').classList.remove('on');tutClear();clearInterval(tutTimer);tutTimer=null}
+function tutClear(){document.querySelectorAll('.tutc').forEach(e=>e.classList.remove('tutc'));document.querySelectorAll('.tuth').forEach(e=>e.classList.remove('tuth'))}
+function tutNext(){S.tut++;S.tutB=null;if(S.tut>=TUT.length){tutEnd();return}save();tutShow()}
+function tutShow(){
+ if(S.tut==null)return;const st=TUT[S.tut];if(!st){tutEnd();return}
+ if(st.b&&S.tutB==null)S.tutB=st.b();
+ $('#tutx').innerHTML=richText(st.x);
+ $('#tutb').innerHTML=`<button id="tskip">${st.last?'':'Passer le tutoriel'}</button>`+(st.d?`<button id="tnext">Étape suivante</button>`:`<button class="p" id="tnext">${st.last?'Jouer !':'Suivant'}</button>`);
+ if(st.last)$('#tskip').style.visibility='hidden';
+ $('#tskip').onclick=tutEnd;$('#tnext').onclick=tutNext;
+ $('#tut').classList.add('on');
+ clearInterval(tutTimer);tutTimer=setInterval(tutTick,300);tutTick();
+}
+function tutTick(){
+ if(S.tut==null||S.over){clearInterval(tutTimer);$('#tut').classList.remove('on');tutClear();return}
+ const st=TUT[S.tut];tutClear();
+ if(!modalOpen){
+  if(st.h)for(const c of Object.values(S.cards))if(st.h.includes(c.type)){const s=stackOf(c.id);if(s&&s.cards.length>1&&!st.h.every(t=>s.cards.some(id=>S.cards[id].type===t))&&s.cards[s.cards.length-1]!==c.id)continue;els.get(c.id)?.classList.add('tutc')}
+  if(st.sel)st.sel.forEach(q=>$(q)?.classList.add('tuth'));
+ }
+ if(st.d&&st.d(S.tutB)){S.tut++;S.tutB=null;if(S.tut>=TUT.length){tutEnd();return}save();tutShow()}
+}
+
+/* ---------- Avis des joueurs -> GitHub ---------- */
+const REPO='meuhwolf/Dernier-camp';
+function feedback(){
+ let kind='Avis',note=0;
+ const p=modal('Donner mon avis',`<div id="fbk"><p>Merci de tester <b>Dernier Camp</b> ! Ton message arrivera sur la page GitHub du jeu.</p>
+ <div class="chips"><button data-k="Avis" class="on">💬 Avis</button><button data-k="Bug">🐞 Bug</button><button data-k="Idée">💡 Idée</button></div>
+ <div class="stars">${[1,2,3,4,5].map(i=>`<span data-n="${i}">⭐</span>`).join('')}</div>
+ <textarea id="fbt" placeholder="Ce qui t’a plu, ce qui est trop dur, un bug…"></textarea>
+ <p><input id="fbn" placeholder="Ton prénom ou pseudo (facultatif)" autocomplete="off"></p>
+ <p><small>« Envoyer » ouvre GitHub avec ton message déjà écrit : il te suffit d’appuyer sur <b>Create / Submit new issue</b>. Il faut un compte GitHub (gratuit). Sinon, « Copier » et envoie le texte au créateur du jeu.</small></p></div>`,
+ [{t:'Annuler',v:0},{t:'Copier',v:'copy'},{t:'Envoyer',v:'send',c:'p'}]);
+ const box=$('#fbk');
+ box.querySelector('.chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;box.querySelectorAll('.chips button').forEach(x=>x.classList.toggle('on',x===b))};
+ box.querySelector('.stars').onclick=e=>{const b=e.target.closest('span');if(!b)return;note=+b.dataset.n;box.querySelectorAll('.stars span').forEach(x=>x.classList.toggle('on',+x.dataset.n<=note))};
+ return p.then(async r=>{
+  if(!r)return;
+  const txt=($('#fbt')?.value||'').trim(),who=($('#fbn')?.value||'').trim();
+  const first=txt.split('\n')[0].slice(0,60)||'Sans titre';
+  const title=`[${kind}] ${first}`;
+  const body=`${txt||'(pas de texte)'}\n\n---\n**Type :** ${kind}\n**Note :** ${note?'⭐'.repeat(note)+` (${note}/5)`:'—'}\n**Joueur :** ${who||'anonyme'}\n**Partie :** jour ${S.day}, ${persons().length} habitant(s), moral ${S.moral}${LV()?`, prestige ★${LV()}`:''}\n**Version :** ${VER}\n**Appareil :** ${navigator.userAgent.slice(0,140)}`;
+  if(r==='copy'){try{await navigator.clipboard.writeText(title+'\n\n'+body);toast('Texte copié ! Tu peux l’envoyer au créateur du jeu.')}catch(_){await modal('Copie ton avis',`<textarea style="width:100%;min-height:200px">${esc(title+'\n\n'+body)}</textarea>`,[{t:'Fermer',v:1,c:'p'}])}return}
+  const url=`https://github.com/${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  const w=window.open(url,'_blank');if(!w)location.href=url;
+  toast('Merci pour ton avis ! 🙏');
+ });
+}
 function help(menu){
- return modal('Dernier Camp',`<p style="opacity:.6;font-size:.85em">Version du 19 décembre</p><p>Tu guides les habitants de Thiercelieux. Fais glisser les cartes les unes sur les autres pour récolter, explorer et construire. Touche une carte pour la lire.</p>
+ return modal('Dernier Camp',`<p style="opacity:.6;font-size:.85em">Version du ${VER}</p><p>Tu guides les habitants de Thiercelieux. Fais glisser les cartes les unes sur les autres pour récolter, explorer et construire. Touche une carte pour la lire.</p>
 <p><b>Chaque journée dure 100 s.</b> Les 2 premières nuits, la faim et la soif rendent seulement malade. À la nuit, chaque habitant mange 2 repas. Sans nourriture, il meurt. Elle pourrit si elle n'est pas rangée dans un entrepôt.</p>
 <p><b>Les voyageurs</b> arrivent du bourg ou le matin. Nourris-les pour qu'ils restent… mais à partir de 4 habitants, des <b>loups-garous</b> se cachent parmi eux. Méfie-toi de l’<b>Infect Père des Loups</b>, qui transforme un villageois en loup, et du <b>Loup Blanc</b>, qui tue une nuit sur deux, même les autres loups.</p>
 <p><b>De nouveaux lieux</b> se découvrent en explorant ou au marché : le 🐸 Marais, les 🏯 Ruines du château et le 🪦 Cimetière. Ils rapportent gros, mais on peut y mourir.</p>
@@ -1243,13 +1333,13 @@ function help(menu){
 <p><b>Une maison = un villageois.</b> Seuls les villageois <b>posés sur une maison quand la nuit tombe</b> sont protégés. Ceux qui travaillent encore dehors sont à la merci des loups.</p>
 <p><b>Le marché 🏪</b> achète tes surplus contre des pièces. Touche-le pour acheter des lots de cartes.</p>
 <p><b>Les objectifs</b> donnent des récompenses. Le dernier libère Thiercelieux.</p>
-<p>La partie est perdue quand les loups sont aussi nombreux que les villageois.</p>`,menu?[...(S.won?[{t:'Prestige ★'+(LV()+1),v:'prest',c:'p'}]:[]),{t:'Options',v:'opt'},{t:'Recommencer',v:'new',c:'d'},{t:'Fermer',v:1,c:'p'}]:[{t:'Commencer',v:1,c:'p'}]);
+<p>La partie est perdue quand les loups sont aussi nombreux que les villageois.</p>`,menu?[...(S.won?[{t:'Prestige ★'+(LV()+1),v:'prest',c:'p'}]:[]),{t:'💬 Donner mon avis',v:'avis'},{t:'🎓 Tutoriel',v:'tuto'},{t:'Options',v:'opt'},{t:'Recommencer',v:'new',c:'d'},{t:'Fermer',v:1,c:'p'}]:[{t:'Commencer',v:1,c:'p'}]);
 }
 $('#bPause').onclick=()=>{S.paused=!S.paused};
 $('#bSpeed').onclick=()=>{S.speed=S.speed===1?2:S.speed===2?3:1};
 $('#bLog').onclick=()=>modal('Journal',`<div class="log">${S.log.map(l=>`<p><em>Jour ${l.d}</em> · ${esc(l.m)}</p>`).join('')||'<p>Rien pour l’instant.</p>'}</div>`,[{t:'Fermer',v:1,c:'p'}]);
 $('#bRec').onclick=recipes;
-$('#bHelp').onclick=async()=>{const r=await help(true);if(r==='opt'){options();return}if(r==='prest'){prestige();return}if(r==='new'){const ok=await modal('Recommencer ?','<p>La partie en cours sera perdue.</p>',[{t:'Annuler',v:0},{t:'Nouvelle partie',v:1,c:'d'}]);if(ok)newGame()}};
+$('#bHelp').onclick=async()=>{const r=await help(true);if(r==='avis'){feedback();return}if(r==='tuto'){tutorial();return}if(r==='opt'){options();return}if(r==='prest'){prestige();return}if(r==='new'){const ok=await modal('Recommencer ?','<p>La partie en cours sera perdue.</p>',[{t:'Annuler',v:0},{t:'Nouvelle partie',v:1,c:'d'}]);if(ok)newGame()}};
 $('#bQ').onclick=quests;
 $('#bRole').onclick=()=>codex();
 const RINFO=[
@@ -1434,6 +1524,7 @@ function start(data){
  }
  else newGame();
  requestAnimationFrame(loop);
+ if(S.tut!=null)setTimeout(tutShow,400);
 }
 // installation sur le téléphone (seulement sur ton site, pas dans Claude)
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
