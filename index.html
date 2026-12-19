@@ -188,6 +188,7 @@ img.em{height:1.35em;width:auto;vertical-align:-.32em;margin:0 1px}
 
 <script>
 {
+const GEN=window.__dcGen=(window.__dcGen||0)+1;
 const $=s=>document.querySelector(s);
 const board=$('#board');
 const rnd=Math.random,pick=a=>a[Math.floor(rnd()*a.length)];
@@ -481,7 +482,7 @@ function newGame(){
  const at=(col,row,type,ex)=>{const c=mk(type,ex);addStack([c.id],ox+col*gx,oy+row*(CH+16))};
  S.cam={z:1,x:0,y:0};centerOn(WW/2,WH/2);
  at(0,0,'villageois',{role:'villageois',name:'Jeanne'});at(1,0,'villageois',{role:'villageois',name:'Pierre'});
- at(2,0,'baie');at(3,0,'baie');at(4,0,'baie');
+ at(2,0,'baie');at(3,0,'baie');at(4,0,'baie');at(5,0,'baie');at(5,1,'baie');
  at(0,1,'buisson');at(1,1,'arbre');at(2,1,'arbre');at(3,1,'rocher');
  at(0,2,'foret');at(1,2,'bourg');at(2,2,'marche');at(3,2,'puits');at(4,1,'seau');at(4,2,'seau');
  const sp=(t,ex)=>{const c=mk(t,ex);const q=findSpot(ox,oy+3*(CH+16));addStack([c.id],q.x,q.y)};
@@ -648,7 +649,7 @@ function render(){
  $('#bSpeed').textContent='×'+S.speed;
 }
 let last=performance.now(),saveT=0;
-function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+function loop(now){if(GEN!==window.__dcGen)return;const dt=Math.min(.1,(now-last)/1000);last=now;
  if(S&&!S.busy&&!S.paused&&!S.over&&!modalOpen){update(dt*S.speed);saveT+=dt;if(saveT>5){saveT=0;save()}}
  if(S)render();requestAnimationFrame(loop)}
 
@@ -870,7 +871,8 @@ function checkEnd(){
  if(inn===0||(w>0&&w>=inn)){S.over=true;S.busy=false;
   const m=inn===0&&w===0?'Thiercelieux est désert.':'Les loups-garous sont maintenant aussi nombreux que les villageois. Thiercelieux est tombé.';
   log(m);save();
-  modal('Fin de la partie',`<p>${m}</p><p>Tu as tenu <b>${S.day} jour${S.day>1?'s':''}</b>.</p>`,[{t:'Nouvelle partie',v:1,c:'p'}]).then(()=>newGame());
+  const last=S.log.filter(l=>l.d===S.day).slice(0,6).reverse();
+  modal('Fin de la partie',`<p>${m}</p><p>Tu as tenu <b>${S.day} jour${S.day>1?'s':''}</b>.</p>${last.length?`<p><b>Ce qui s’est passé :</b></p><div class="log">${last.map(l=>`<p>${esc(l.m)}</p>`).join('')}</div>`:''}`,[{t:'Nouvelle partie',v:1,c:'p'}]).then(()=>newGame());
   return true}
  return false;
 }
@@ -912,7 +914,13 @@ function villageVote(){
 
 /* ---------- Nuit ---------- */
 async function night(){
- if(S.busy)return;S.busy=true;
+ if(S.busy)return;const S0=S,d0=S.day;
+ try{await nightBody()}
+ catch(e){console.error(e);try{log('⚠️ Bug pendant la nuit : '+(e&&e.message||e))}catch(_){}toast('Petit souci pendant la nuit : le jeu continue.')}
+ finally{if(S===S0&&!S.over){if(S.day===d0)S.day++;if(S.t>=DAY)S.t=0;S.busy=false;save()}}
+}
+async function nightBody(){
+ S.busy=true;
  const L=[];
  // bûcher obligatoire
  if(S.mustBurn){const ps=persons();if(ps.length){const ac=S.cards[S.accused];const v=ac&&isP(ac)?ac:pick(ps);
@@ -922,12 +930,12 @@ async function night(){
  const per=winter()?3:2;let need=persons().length*per;
  const foods=Object.values(S.cards).filter(c=>T[c.type].k==='food').sort((a,b)=>(a.fr??1e9)-(b.fr??1e9));
  for(const f of foods){if(need<=0)break;need-=T[f.type].f;removeCard(f.id)}
- if(need>0){const n=Math.ceil(need/per);const hung=persons().sort(()=>rnd()-.5).slice(0,n);for(const v of hung){if(rnd()<.5){L.push(`${v.name} est mort(e) de faim. C'était ${roleTxt(v)}.`);await kill(v,`${v.name} est mort(e) de faim.`);if(S.over)return}else{v.sick=S.day+2;L.push(`${v.name} n'a rien mangé : affaibli(e), il ou elle tombe malade.`)}}moral(-15)}
+ if(need>0){const n=Math.ceil(need/per);const hung=persons().sort(()=>rnd()-.5).slice(0,n);for(const v of hung){if(rnd()<(S.day<=2?0:.5)){L.push(`${v.name} est mort(e) de faim. C'était ${roleTxt(v)}.`);await kill(v,`${v.name} est mort(e) de faim.`);if(S.over)return}else{v.sick=S.day+2;L.push(`${v.name} n'a rien mangé : affaibli(e), il ou elle tombe malade.`)}}moral(-15)}
  else{L.push('Tout le monde a mangé à sa faim.');moral(2)}
  // l'eau : 1 seau par habitant
  {let need=persons().length;for(const w of Object.values(S.cards).filter(c=>c.type==='seau')){if(need<=0)break;removeCard(w.id);need--}
   if(need>0){L.push(`💧 Il a manqué ${need} seau${need>1?'x':''} d’eau.`);moral(-10);
-   for(const v of persons().sort(()=>rnd()-.5).slice(0,need)){if(rnd()<.5){L.push(`${v.name} est mort(e) de soif. C'était ${roleTxt(v)}.`);await kill(v,`${v.name} est mort(e) de soif.`);if(S.over)return}else{v.sick=S.day+2;L.push(`${v.name} a souffert de la soif : il ou elle tombe malade.`)}}}
+   for(const v of persons().sort(()=>rnd()-.5).slice(0,need)){if(rnd()<(S.day<=2?0:.5)){L.push(`${v.name} est mort(e) de soif. C'était ${roleTxt(v)}.`);await kill(v,`${v.name} est mort(e) de soif.`);if(S.over)return}else{v.sick=S.day+2;L.push(`${v.name} a souffert de la soif : il ou elle tombe malade.`)}}}
   else L.push('Tout le monde a pu boire.')}
  // chaque animal mange 1 blé et boit 1 seau (après les villageois)
  {const an=Object.values(S.cards).filter(c=>T[c.type].k==='animal');let ble=Object.values(S.cards).filter(c=>c.type==='ble'),eau=Object.values(S.cards).filter(c=>c.type==='seau');let faim=0,soif=0;
@@ -997,7 +1005,8 @@ async function night(){
  if(S.poison!=null){const v=S.cards[S.poison];S.poison=null;if(v){L.push(`${v.name} a été retrouvé(e) empoisonné(e). C'était ${roleTxt(v)}.`);if(v.role==='loup')moral(10);await kill(v,`${v.name} est mort(e) empoisonné(e).`);if(S.over)return}}
  const needVote=killed.length&&persons().length;
  if(needVote){S.mustBurn=true;ensureBucher();L.push('🔥 Le village exige un coupable : quelqu\'un devra monter sur le bûcher avant la nuit.')}
- // matin S.day++;S.t=0;
+ // matin
+ S.day++;S.t=0;
  if(S.sus)for(const k in S.sus){S.sus[k]*=.7;if(!S.cards[k])delete S.sus[k]}
  if((S.day-1)%5===0){const se=SEA[seaIdx()];L.unshift(`${se.i} ${se.n} commence. ${se.d}`)}
  else if((S.day-1)%5===4&&seaIdx()===2)L.push('❄️ L’hiver arrive demain soir : fais des réserves de bois et de nourriture !')
@@ -1135,8 +1144,8 @@ function recipes(){
  draw();
 }
 function help(menu){
- return modal('Dernier Camp',`<p>Tu guides les habitants de Thiercelieux. Fais glisser les cartes les unes sur les autres pour récolter, explorer et construire. Touche une carte pour la lire.</p>
-<p><b>Chaque journée dure 100 s.</b> À la nuit, chaque habitant mange 2 repas. Sans nourriture, il meurt. Elle pourrit si elle n'est pas rangée dans un entrepôt.</p>
+ return modal('Dernier Camp',`<p style="opacity:.6;font-size:.85em">Version du 19 décembre</p><p>Tu guides les habitants de Thiercelieux. Fais glisser les cartes les unes sur les autres pour récolter, explorer et construire. Touche une carte pour la lire.</p>
+<p><b>Chaque journée dure 100 s.</b> Les 2 premières nuits, la faim et la soif rendent seulement malade. À la nuit, chaque habitant mange 2 repas. Sans nourriture, il meurt. Elle pourrit si elle n'est pas rangée dans un entrepôt.</p>
 <p><b>Les voyageurs</b> arrivent du bourg ou le matin. Nourris-les pour qu'ils restent… mais à partir de 4 habitants, des <b>loups-garous</b> se cachent parmi eux. Méfie-toi de l’<b>Infect Père des Loups</b>, qui transforme un villageois en loup, et du <b>Loup Blanc</b>, qui tue une nuit sur deux, même les autres loups.</p>
 <p><b>De nouveaux lieux</b> se découvrent en explorant ou au marché : le 🐸 Marais, les 🏯 Ruines du château et le 🪦 Cimetière. Ils rapportent gros, mais on peut y mourir.</p>
 <p><b>Travailler à plusieurs</b> : empile jusqu’à 4 villageois sur une même tâche. Chaque aide ajoute 75 % de vitesse.</p>
