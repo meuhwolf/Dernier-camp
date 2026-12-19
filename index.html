@@ -381,9 +381,10 @@ const OPTS=[
  ['caravane','🐎 Caravanes','Des marchandises gratuites arrivent parfois au marché.'],
  ['impot','💰 Impôt du seigneur','Au début de chaque saison, il faut payer ou refuser.'],
  ['malediction','🌕 Malédiction','À la pleine lune, un villageois peut devenir loup en secret.'],
- ['decouverte','📖 Recettes à découvrir','Une recette apparaît quand tu as trouvé toutes ses cartes. Désactive pour tout voir.']
+ ['decouverte','📖 Recettes à découvrir','Mode difficile : une recette n’apparaît que quand tu as trouvé toutes ses cartes.']
 ];
-const opt=k=>!(META.opt&&META.opt[k]===false);
+const OFF_DEF={decouverte:1};
+const opt=k=>OFF_DEF[k]?!!(META.opt&&META.opt[k]===true):!(META.opt&&META.opt[k]===false);
 function options(){
  const draw=()=>{$('#olist').innerHTML=OPTS.map(([k,n,d])=>`<button class="opt${opt(k)?' on':''}" data-k="${k}"><span><b>${n}</b><br><small>${d}</small></span><i></i></button>`).join('')};
  modal('Options de partie','<p>Choisis les événements que tu veux dans le jeu. Ça s’applique tout de suite et aux prochaines parties.</p><div id="olist"></div>',[{t:'Fermer',v:1,c:'p'}]);
