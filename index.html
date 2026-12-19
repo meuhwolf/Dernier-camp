@@ -82,17 +82,16 @@ svg.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-wid
  radial-gradient(circle at 50% 45%,#ffffff10 0%,transparent 32%),
  radial-gradient(circle at 18% 80%,#00000033 0,transparent 24%),
  radial-gradient(circle at 82% 20%,#00000033 0,transparent 22%),
- repeating-radial-gradient(circle at 30% 60%,#ffffff05 0 2px,transparent 2px 9px),
  var(--board)}
-#world{transition:background-color 2s}
+#world{transition:background-color 2s;will-change:transform;backface-visibility:hidden;contain:layout style}
 #world::after{content:'';position:absolute;inset:0;border-radius:28px;pointer-events:none;opacity:0;transition:opacity 2s;background:radial-gradient(circle,#fff 0 1.5px,transparent 2.5px) 0 0/34px 34px,radial-gradient(circle,#fff 0 1px,transparent 2px) 17px 13px/46px 46px}
 #world.snow::after{opacity:.22}
 #zoom{position:absolute;left:12px;bottom:12px;z-index:3800;display:flex;flex-direction:column;gap:8px}
 #zoom button{width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:radial-gradient(circle at 50% 30%,#2c2331ee,#18121bee);font-size:22px;font-weight:800;line-height:1;box-shadow:0 3px 8px #000a}
 #dusk{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 30%,#1c1240 0%,#05030c 80%);opacity:0;z-index:4000}
-.c{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);border-radius:8px;background:linear-gradient(180deg,#f1e6cc 0%,#e2d2ad 100%);color:var(--ink);border:1px solid #2a1f14;box-shadow:inset 0 0 0 2px #f8efd9,inset 0 0 0 3px #b59a6a,0 2px 0 #000a,0 8px 14px #0008;display:flex;flex-direction:column;align-items:center;touch-action:none;will-change:transform;overflow:hidden}
+.c{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);border-radius:8px;background:linear-gradient(180deg,#f1e6cc 0%,#e2d2ad 100%);color:var(--ink);border:1px solid #2a1f14;box-shadow:inset 0 0 0 2px #f8efd9,inset 0 0 0 3px #b59a6a,0 2px 0 #000a,0 8px 14px #0008;display:flex;flex-direction:column;align-items:center;touch-action:none;overflow:hidden;backface-visibility:hidden}
 .c .h{width:100%;font-size:11px;font-weight:800;line-height:1.15;text-align:center;padding:4px 3px 3px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(180deg,#ffffff22,transparent 60%),var(--hd,#6b4f2a);box-shadow:inset 0 -1px 0 #0005;text-shadow:0 1px 0 #0008}
-.c .i{font-size:calc(var(--cw)*.42);line-height:1;margin:auto 0;display:flex;justify-content:center;filter:drop-shadow(0 2px 1px #0004)}
+.c .i{font-size:calc(var(--cw)*.42);line-height:1;margin:auto 0;display:flex;justify-content:center}
 .c .i img{width:calc(var(--cw)*.78);height:calc(var(--ch)*.52);object-fit:contain;pointer-events:none;-webkit-user-drag:none}
 .c .s{font-size:12px;font-weight:800;line-height:1;padding-bottom:9px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;color:#4a3826}
 .c .fr{position:absolute;left:7px;right:7px;bottom:4px;height:4px;border-radius:2px;background:#0002}
@@ -273,7 +272,7 @@ const ROLES={
 const NAMES=['Jeanne','Pierre','Gaspard','Mathilde','Hugues','Isabeau','Thibault','Margot','Guillaume','Aliénor','Bertrand','Clotilde','Enguerrand','Perrine','Ambroise','Blanche','Gauthier','Héloïse','Lucas','Agnès','Robin','Constance','Arnaud','Sibylle','Mahaut','Firmin','Ysabel','Colin','Bérangère','Tristan'];
 const MINE=[['minerai',52],['charbon',30],['argent',9],['pierre',9]];
 const FORET=[['lieu',4],['bois',22],['baie',18],['champignon',14],['viande',12],['arbre',8],['rocher',7],['buisson',5],['graine',6],['poule',4],['chevre',3]];
-const BOURG=[['planche',18],['pierre',14],['pain',12],['conserve',10],['graine',10],['voyageur',24],['bois',8],['poule',4],['lieu',5]];
+const BOURG=[['pierre',18],['bois',14],['pain',12],['conserve',10],['graine',10],['voyageur',24],['bois',8],['poule',4],['lieu',5]];
 const MARAIS=[['herbe',30],['champignon',14],['viande',14],['charbon',12],['argent',6],['graine',8],['rien',14]];
 const RUINES=[['lingot',18],['argent',12],['pieces',20],['balle',7],['parchemin',12],['pierre',14],['rien',15]];
 const CIMET=[['indice',36],['pieces',14],['parchemin',10],['argent',8],['herbe',8],['rien',22]];
@@ -548,8 +547,8 @@ function cardHTML(c){
  if(c.lock)bd+='<span>🔒</span>';
  return `<div class="h" style="--hd:${hd}">${esc(h)}</div><div class="i">${i}</div><div class="s">${esc(sub)}</div>${d.sp?'<div class="fr"><b></b></div>':''}${bd?`<div class="bd">${bd}</div>`:''}`;
 }
-function build(c){const el=document.createElement('div');el.className='c';el.dataset.id=c.id;el.innerHTML=cardHTML(c);el.classList.toggle('wolf',!!c.known);world.appendChild(el);els.set(c.id,el);return el}
-function refresh(c){const el=els.get(c.id);if(el){el.innerHTML=cardHTML(c);el.classList.toggle('wolf',!!c.known)}}
+function build(c){const el=document.createElement('div');el.className='c';el.dataset.id=c.id;el._h=cardHTML(c);el.innerHTML=el._h;el.classList.toggle('wolf',!!c.known);world.appendChild(el);els.set(c.id,el);return el}
+function refresh(c){const el=els.get(c.id);if(el){const x=cardHTML(c);if(el._h!==x){el._h=x;el.innerHTML=x}el.classList.toggle('wolf',!!c.known)}}
 function sizes(){CW=72;CH=95;OFF=23;board.style.setProperty('--cw',CW+'px');board.style.setProperty('--ch',CH+'px');world.style.width=WW+'px';world.style.height=WH+'px';if(S&&S.cam)clampCam()}
 function clampCam(){const W=board.clientWidth,H=board.clientHeight,c=S.cam;
  c.z=Math.max(Math.max(.3,Math.min(W/WW,H/WH)),Math.min(2.2,c.z));
@@ -561,7 +560,7 @@ function zoomAt(sx,sy,z){const c=S.cam,wx=(sx-c.x)/c.z,wy=(sy-c.y)/c.z;c.z=z;cla
 function viewCenter(){const c=S.cam;return{x:(board.clientWidth/2-c.x)/c.z-CW/2,y:(board.clientHeight/2-c.y)/c.z-CH/2}}
 function render(){
  const W=WW,H=WH;
- world.style.transform=`translate(${S.cam.x}px,${S.cam.y}px) scale(${S.cam.z})`;
+ {const wt=`translate3d(${S.cam.x.toFixed(1)}px,${S.cam.y.toFixed(1)}px,0) scale(${S.cam.z.toFixed(4)})`;if(world._t!==wt){world._t=wt;world.style.transform=wt}}
  S.stacks.forEach((s,si)=>{
   const dr=drag&&drag.ds===s;
   if(!dr){const h=CH+(s.cards.length-1)*OFF;s.x=Math.max(2,Math.min(W-CW-2,s.x));s.y=Math.max(2,Math.min(Math.max(2,H-h-2),s.y))}
@@ -569,7 +568,7 @@ function render(){
    const t=rt==='ferme'?`${s.cards.length-1}/4 fermiers`:(b=>b?`+${b} blé`:'')(farmBonus(s));if(se&&se.textContent!==t)se.textContent=t}}
   if(S.cards[s.cards[0]]?.type==='entrepot'){const e0=els.get(s.cards[0]);const se=e0&&e0.querySelector('.s');const t=`${s.cards.length-1}/10`;if(se&&se.textContent!==t)se.textContent=t}
   s.cards.forEach((id,i)=>{const c=S.cards[id];const el=els.get(id)||build(c);
-   el.style.transform=`translate(${s.x}px,${s.y+i*OFF}px)`;el.style.zIndex=dr?3000+i:si*20+i;el.classList.toggle('drag',dr);
+   const tf=`translate(${Math.round(s.x)}px,${Math.round(s.y+i*OFF)}px)`,zi=dr?3000+i:si*20+i;if(el._t!==tf){el._t=tf;el.style.transform=tf}if(el._z!==zi){el._z=zi;el.style.zIndex=zi}if(el._d!==dr){el._d=dr;el.classList.toggle('drag',dr)}
    if(c.fr!=null){const b=el.querySelector('.fr b');if(b){const p=c.fr/T[c.type].sp;b.style.width=p*100+'%';b.style.background=p<.25?'#c8402e':'#5d8f34'}}});
   let pb=pbs.get(s.id);
   if(s.task){let m=match(s);if(m&&m.gel&&winter())m={l:'Gelé ❄️'};if(!pb){pb=document.createElement('div');pb.className='pb';pb.innerHTML='<b></b><span></span>';world.appendChild(pb);pbs.set(s.id,pb)}
@@ -977,7 +976,7 @@ function randomEvent(){
   let g=0;for(const s of fields)for(const id of s.cards.slice())if(S.cards[id].type==='graine'){removeCard(id);g++}
   const bu=Object.values(S.cards).filter(c=>c.type==='buisson'||c.type==='arbre');let t=0;if(bu.length&&rnd()<.6){removeCard(pick(bu).id);t=1}
   return`⛈️ Une tempête a frappé : ${g} graine${g>1?'s':''} emportée${g>1?'s':''}${t?' et un arbre ou un buisson arraché':''}.`});
- add('caravane',()=>{const s=mkt()||S.stacks[0];const it=[0,0,0].map(()=>loot([['pain',3],['planche',3],['lingot',1],['graine',3],['charbon',2],['herbe',2]]));it.forEach(t=>spawnNear(s,t));return'🐎 Une caravane de passage a laissé quelques marchandises près du marché.'},.6);
+ add('caravane',()=>{const s=mkt()||S.stacks[0];const it=[0,0,0].map(()=>loot([['pain',3],['seau',3],['lingot',1],['graine',3],['charbon',2],['herbe',2]]));it.forEach(t=>spawnNear(s,t));return'🐎 Une caravane de passage a laissé quelques marchandises près du marché.'},.6);
  if(!E.length)return[];
  let x=rnd()*E.reduce((a,e)=>a+e[1],0);for(const e of E){if((x-=e[1])<0)return[e[0]()]}
  return[E[0][0]()];
@@ -1161,7 +1160,6 @@ const SHOP=[
  {c:'Vivres',n:'2 viandes cuites',p:5,q:1,g:[['viandecuite',2]]},
  {c:'Matériaux',n:'3 bois',p:3,q:2,g:[['bois',3]]},
  {c:'Matériaux',n:'3 pierres',p:3,q:2,g:[['pierre',3]]},
- {c:'Matériaux',n:'2 planches',p:5,q:1,g:[['planche',2]]},
  {c:'Matériaux',n:'2 charbons',p:3,q:1,g:[['charbon',2]]},
  {c:'Matériaux',n:'1 lingot de fer',p:6,q:1,r:2,g:[['lingot',1]]},
  {c:'Ferme',n:'3 graines',p:3,q:1,g:[['graine',3]]},
