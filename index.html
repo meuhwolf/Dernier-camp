@@ -243,10 +243,10 @@ const T={
  enclos:{n:'Enclos',i:'🚧',k:'bld',d:'Pose des poules et des chèvres dessus. Il ne produit que s’il est collé à une ferme avec un fermier libre (comme un champ).'},
  champ:{n:'Champ',i:'🌻',k:'bld',d:'Pose des graines dessus. Il ne pousse que s’il est collé à une ferme avec un fermier libre.'},
  tour:{n:'Tour de guet',i:'🗼',k:'bld',d:'Donne parfois un indice le matin.'},
- camp:{n:'Camp de bûcherons',i:'⛺',k:'bld',d:'Pose jusqu’à 4 villageois dessus. Chaque bûcheron coupe 1 arbre collé au camp (à gauche, à droite, au-dessus ou en dessous). Sans bûcheron, rien ne se fait.'},
+ camp:{n:'Camp de bûcherons',i:'⛺',k:'bld',d:'Pose jusqu’à 4 villageois dessus, et colle-lui une pile d’arbres. Les bûcherons coupent les arbres de la pile un par un. Plus il y a de bûcherons, plus ça va vite (une hache aide).'},
  ferme:{n:'Ferme',i:'🐄',k:'bld',d:'Pose jusqu’à 4 villageois dessus. Chaque fermier fait marcher 1 champ ou 1 enclos collé à la ferme (à gauche, à droite, au-dessus ou en dessous) : 4 au total. Sans fermier, rien ne pousse et les animaux ne produisent rien.'},
- mine:{n:'Mine de fer',i:'⚒️',k:'bld',d:'Pose jusqu’à 4 villageois dessus. Chaque mineur creuse 1 gisement de fer collé à la mine : minerai de fer, et parfois de l’argent.'},
- carriere:{n:'Mine de pierre',i:'🏗️',k:'bld',d:'Pose jusqu’à 4 villageois dessus. Chaque mineur taille 1 rocher collé à la mine de pierre. C’est la seule façon d’obtenir de la pierre (avec le marché).'},
+ mine:{n:'Mine de fer',i:'⚒️',k:'bld',d:'Pose jusqu’à 4 villageois dessus, et colle-lui une pile de gisements de fer. Plus il y a de mineurs, plus ça va vite (une pioche aide). Donne du minerai de fer, parfois de l’argent.'},
+ carriere:{n:'Mine de pierre',i:'🏗️',k:'bld',d:'Pose jusqu’à 4 villageois dessus, et colle-lui une pile de rochers. Plus il y a de mineurs, plus ça va vite (une pioche aide). C’est la seule façon d’obtenir de la pierre (avec le marché).'},
  gisement:{n:'Gisement de fer',i:'🟤',k:'loc',u:4,d:'Se trouve en expédition au bourg. Un villageois dessus (ou une mine de fer collée) en tire du minerai de fer, parfois de l’argent.'},
  forge:{n:'Forge',i:'🔨',k:'bld',d:'Fond le minerai en lingots et fabrique outils, verrous et balles d’argent.'},
  minerai:{n:'Minerai de fer',i:'🟠',k:'res',d:'À fondre dans la forge avec du charbon.'},
@@ -432,15 +432,26 @@ const rootT=s=>S.cards[s.cards[0]]?.type;
 const JOBS={ferme:['champ','fermier'],camp:['arbre','bûcheron'],carriere:['rocher','mineur'],mine:['gisement','mineur']};
 const TJOB={champ:'fermier',enclos:'fermier',arbre:'bûcheron',rocher:'mineur',gisement:'mineur'};
 // 1 travailleur posé sur le bâtiment = 1 carte collée qui produit (4 max)
+// ferme : 1 fermier = 1 champ ou 1 enclos collé (4 max)
+// camp / mines : UNE pile d'arbres, de rochers ou de gisements collée ; plus de travailleurs = plus vite
+let SPD=new Map();
 function assignAll(){
- const act=new Set();
- for(const f of S.stacks){const j=JOBS[rootT(f)];if(!j)continue;const tt=j[0];let n=Math.min(4,f.cards.filter(id=>isP(S.cards[id])).length);if(!n)continue;
-  const farm=tt==='champ',ok=o=>farm?(rootT(o)==='champ'||rootT(o)==='enclos'):rootT(o)===tt;
-  const pref=farm?(o=>o.cards.length>1):(o=>o.cards.length===1);
-  const ch=S.stacks.filter(o=>ok(o)&&!act.has(o)&&!(drag&&drag.ds===o)&&sideBySide(f,o)&&(farm||o.cards.length===1)).sort((a,b)=>pref(b)-pref(a)||Math.hypot(a.x-f.x,a.y-f.y)-Math.hypot(b.x-f.x,b.y-f.y));
-  for(const c of ch){if(n<=0)break;act.add(c);n--}}
+ const act=new Set();SPD=new Map();
+ for(const f of S.stacks){const j=JOBS[rootT(f)];if(!j)continue;const tt=j[0];const ws=f.cards.map(id=>S.cards[id]).filter(isP).slice(0,4);let n=ws.length;if(!n)continue;
+  if(tt==='champ'){
+   const ch=S.stacks.filter(o=>(rootT(o)==='champ'||rootT(o)==='enclos')&&!act.has(o)&&!(drag&&drag.ds===o)&&sideBySide(f,o)).sort((a,b)=>(b.cards.length>1)-(a.cards.length>1)||Math.hypot(a.x-f.x,a.y-f.y)-Math.hypot(b.x-f.x,b.y-f.y));
+   for(const c of ch){if(n<=0)break;act.add(c);n--}
+   continue}
+  const pile=S.stacks.filter(o=>!act.has(o)&&!(drag&&drag.ds===o)&&o.cards.every(id=>S.cards[id].type===tt)&&sideBySide(f,o)).sort((a,b)=>Math.hypot(a.x-f.x,a.y-f.y)-Math.hypot(b.x-f.x,b.y-f.y))[0];
+  if(!pile)continue;
+  const tool=tt==='arbre'?'hache':'pioche';
+  const v=ws.map(w=>(w.tool===tool?1.8:1)*(w.sick>=S.day?.5:1)).sort((a,b)=>b-a);
+  act.add(pile);SPD.set(pile,{n:ws.length,sp:(.7+S.moral/100*.6)*v.reduce((a,x,i)=>a+x*(i?.75:1),0)});
+ }
  return act;
 }
+// une carte de la pile s'use (celle du dessus)
+function useTop(s,type){const id=[...s.cards].reverse().find(i=>S.cards[i].type===type);const c=S.cards[id];if(!c)return;c.u--;if(c.u<=0)removeCard(id);else refresh(c)}
 // automatisation : champ -> feu de camp, feu de camp / enclos -> entrepôt
 function autoRoute(s,type){
  // tout ce qui est produit (forêt, bourg, arbre, champ, feu, puits, enclos, lieux…) va d'abord dans ce qui est collé :
@@ -483,9 +494,10 @@ function newGame(){
 /* ---------- Correspondance des piles ---------- */
 function match(s){
  const cs=s.cards.map(id=>S.cards[id]);
- if(cs.length===1&&cs[0].type==='rocher'&&ACT.has(s))return{k:'carriere',t:11,l:'Taille',run(s){spawnNear(s,'pierre');useLoc(s,'rocher')}};
- if(cs.length===1&&cs[0].type==='gisement'&&ACT.has(s))return{k:'minefer',t:13,l:'Extraction',run(s){spawnNear(s,'minerai');if(rnd()<.1)spawnNear(s,'argent');useLoc(s,'gisement')}};
- if(cs.length===1&&cs[0].type==='arbre'&&ACT.has(s))return{k:'camp',t:10,l:'Bûcheronnage',run(s){spawnNear(s,'bois');if(rnd()<(seaIdx()===2?.3:winter()?0:.12))spawnNear(s,'pomme');useLoc(s,'arbre')}};
+ const pileOf=t=>cs[0].type===t&&cs.every(c=>c.type===t)&&ACT.has(s);
+ if(pileOf('rocher'))return{k:'carriere',t:11,l:'Taille',run(s){spawnNear(s,'pierre');useTop(s,'rocher')}};
+ if(pileOf('gisement'))return{k:'minefer',t:13,l:'Extraction',run(s){spawnNear(s,'minerai');if(rnd()<.1)spawnNear(s,'argent');useTop(s,'gisement')}};
+ if(pileOf('arbre'))return{k:'camp',t:10,l:'Bûcheronnage',run(s){spawnNear(s,'bois');if(rnd()<(seaIdx()===2?.3:winter()?0:.12))spawnNear(s,'pomme');useTop(s,'arbre')}};
  if(cs.length<2)return null;
  if(cs.length===2&&isP(cs[0])&&isP(cs[1])){
   const a=cs[1],b=cs[0];
@@ -534,7 +546,7 @@ function update(dt){
   if(!m){s.task=null;continue}
   if(!s.task||s.task.k!==m.k)s.task={k:m.k,p:0};
   const sb=m.l==='Culture'&&seaIdx()===0?1.5:1;
-  s.task.p+=dt*crew(s,m)*sb/m.t;
+  s.task.p+=dt*(SPD.has(s)?SPD.get(s).sp:crew(s,m))*sb/m.t;
   if(s.task.p>=1){s.task=null;m.run(s)}
  }
  // enclos
@@ -607,14 +619,14 @@ function render(){
   const dr=drag&&drag.ds===s;
   if(!dr){const h=CH+(s.cards.length-1)*OFF;s.x=Math.max(2,Math.min(W-CW-2,s.x));s.y=Math.max(2,Math.min(Math.max(2,H-h-2),s.y))}
   {const rt=rootT(s);if(JOBS[rt]||TJOB[rt]){const e0=els.get(s.cards[0]);const se=e0&&e0.querySelector('.s');
-   const t=JOBS[rt]?`${s.cards.length-1}/4 ${JOBS[rt][1]}s`:(rt==='champ'||rt==='enclos')?(ACT.has(s)?'✓ fermier':'sans fermier'):(s.cards.length===1&&ACT.has(s)?'✓ '+TJOB[rt]:'×'+S.cards[s.cards[0]].u);if(se&&se.textContent!==t)se.textContent=t}}
+   const t=JOBS[rt]?`${s.cards.length-1}/4 ${JOBS[rt][1]}s`:(rt==='champ'||rt==='enclos')?(ACT.has(s)?'✓ fermier':'sans fermier'):(ACT.has(s)&&SPD.has(s)?`✓ ${SPD.get(s).n} ${TJOB[rt]}${SPD.get(s).n>1?'s':''}`:'×'+S.cards[s.cards[0]].u);if(se&&se.textContent!==t)se.textContent=t}}
   if(S.cards[s.cards[0]]?.type==='entrepot'){const e0=els.get(s.cards[0]);const se=e0&&e0.querySelector('.s');const t=`${s.cards.length-1}/10`;if(se&&se.textContent!==t)se.textContent=t}
   s.cards.forEach((id,i)=>{const c=S.cards[id];const el=els.get(id)||build(c);
    const tf=`translate(${Math.round(s.x)}px,${Math.round(s.y+i*OFF)}px)`,zi=dr?3000+i:si*20+i;if(el._t!==tf){el._t=tf;el.style.transform=tf}if(el._z!==zi){el._z=zi;el.style.zIndex=zi}if(el._d!==dr){el._d=dr;el.classList.toggle('drag',dr)}
    if(c.fr!=null){const b=el.querySelector('.fr b');if(b){const p=c.fr/T[c.type].sp;b.style.width=p*100+'%';b.style.background=p<.25?'#c8402e':'#5d8f34'}}});
   let pb=pbs.get(s.id);
   if(s.task){let m=match(s);if(m&&m.gel&&winter())m={l:'Gelé ❄️'};else if(m&&m.l==='Culture'&&!ACT.has(s))m={l:'Sans fermier'};if(!pb){pb=document.createElement('div');pb.className='pb';pb.innerHTML='<b></b><span></span>';world.appendChild(pb);pbs.set(s.id,pb)}
-   pb.style.width=CW+24+'px';pb.style.transform=`translate(${s.x-12}px,${s.y-18}px)`;pb.firstChild.style.width=Math.min(100,s.task.p*100)+'%';pb.lastChild.textContent=m?m.l+(m.need&&m.need.worker?((n=>n>1?' ×'+n:'')(s.cards.filter(id=>isP(S.cards[id])).length)):''):''}
+   pb.style.width=CW+24+'px';pb.style.transform=`translate(${s.x-12}px,${s.y-18}px)`;pb.firstChild.style.width=Math.min(100,s.task.p*100)+'%';pb.lastChild.textContent=m?m.l+(SPD.has(s)&&SPD.get(s).n>1?' ×'+SPD.get(s).n:'')+(m.need&&m.need.worker?((n=>n>1?' ×'+n:'')(s.cards.filter(id=>isP(S.cards[id])).length)):''):''}
   else if(pb){pb.remove();pbs.delete(s.id)}
  });
  // HUD
@@ -785,8 +797,7 @@ function join(v){
  const sp=r!=='villageois'&&r!=='loup'&&r!=='idiot';
  const m=sp?`${name} rejoint le village : c'est ${['sorciere','voyante','petite'].includes(r)?'la ':['ancien'].includes(r)?'l’':'le '}${ROLES[r].n} !`:`${name} rejoint le village.`;
  toast(m);log(m);
- if(r==='cupidon')return lovers(c);
-}
+ if(r==='cupidon')return lovers(c);}
 async function lovers(cu){
  const ps=persons();if(ps.length<2)return;
  S.busy=true;
@@ -1082,9 +1093,9 @@ const catOf=r=>({'Coupe du bois':'Récolte','Taille de pierre':'Récolte','Cueil
 const outOf=r=>{const m=/spawnNear\(s,'(\w+)'\)/.exec(r.run.toString());if(m)return art(m[1],T[m[1]].i);const k=Object.keys(r.need).find(k=>k!=='worker');return art(k,T[k].i)};
 const ACTS=[
  ['📜','Parchemin ancien','📜 Parchemin posé sur un 🧑‍🌾 Villageois : révèle son camp'],
- ['🏗️','Mineurs (pierre)','🧑‍🌾 Villageois posés sur la 🏗️ Mine de pierre (4 max) : chaque mineur taille 1 ⛰️ Rocher collé'],
- ['⚒️','Mineurs (fer)','🧑‍🌾 Villageois posés sur la ⚒️ Mine de fer (4 max) : chaque mineur creuse 1 🟤 Gisement de fer collé'],
- ['⛺','Bûcherons','🧑‍🌾 Villageois posés sur le ⛺ Camp de bûcherons (4 max) : chaque bûcheron coupe 1 🌳 Arbre collé au camp'],
+ ['🏗️','Mineurs (pierre)','🧑‍🌾 Villageois sur la 🏗️ Mine de pierre (4 max) + une pile de ⛰️ Rochers collée : plus de mineurs = plus vite'],
+ ['⚒️','Mineurs (fer)','🧑‍🌾 Villageois sur la ⚒️ Mine de fer (4 max) + une pile de 🟤 Gisements collée : plus de mineurs = plus vite'],
+ ['⛺','Bûcherons','🧑‍🌾 Villageois sur le ⛺ Camp (4 max) + une pile de 🌳 Arbres collée : plus de bûcherons = plus vite'],
  ['🐄','Fermiers','🧑‍🌾 Villageois posés sur la 🐄 Ferme (4 max) : chaque fermier fait marcher 1 🌻 Champ ou 1 🚧 Enclos collé à la ferme (4 au total)'],
  ['🪚','Scierie','🧑‍🌾 Villageois et 🪵 Bois posés sur la 🪚 Scierie : 2 bois = 1 planche'],
  ['🔁','Automatisation','Tout ce qu’un lieu ou un bâtiment produit va dans la carte collée à lui : 🪵 bois → 🪚 Scierie, 🌾 blé → 🏕️ Feu de camp, nourriture et 🪣 eau → 🏚️ Entrepôt, sinon sur un tas de la même carte'],
@@ -1135,7 +1146,7 @@ function help(menu){
 <p><b>Les imprévus</b> : incendies, voleurs, épidémies, tempêtes… et parfois une caravane généreuse. Chaque animal mange 1 blé et boit 1 seau par nuit, un entrepôt contient 10 cartes au maximum, et en hiver chaque habitant mange 3 repas.</p>
 <p><b>La malédiction</b> : à la pleine lune, un villageois peut devenir loup en secret, même dans un petit village.</p>
 <p><b>Les grands bâtiments</b> (scierie, entrepôt, ferme) se construisent à partir d’une <b>maison</b>. Les planches se font à la <b>scierie</b>.</p>
-<p><b>Automatisation</b> : tout ce qui est produit (forêt, bourg, arbre, champ, feu, puits, enclos, lieux…) va directement dans la carte <b>collée</b> à la source : le bois dans une scierie, le blé sur un feu de camp, la nourriture et l’eau dans un entrepôt, sinon sur un tas de la même carte. Les <b>champs</b> et les <b>enclos</b> ne marchent que s’ils touchent une <b>ferme</b> : 1 fermier = 1 champ ou 1 enclos, 4 au total. Le <b>camp de bûcherons</b> (arbres), la <b>mine de pierre</b> (rochers) et la <b>mine de fer</b> (gisements de fer) marchent pareil. Les arbres, rochers et gisements s’épuisent : ramène-en de la forêt. La <b>pierre</b> ne s’obtient qu’à la mine de pierre (ou au marché) : au départ, il faut se débrouiller avec la forêt, le bourg et le marché pour construire la première maison, la mine et le camp.</p>
+<p><b>Automatisation</b> : tout ce qui est produit (forêt, bourg, arbre, champ, feu, puits, enclos, lieux…) va directement dans la carte <b>collée</b> à la source : le bois dans une scierie, le blé sur un feu de camp, la nourriture et l’eau dans un entrepôt, sinon sur un tas de la même carte. Les <b>champs</b> et les <b>enclos</b> ne marchent que s’ils touchent une <b>ferme</b> : 1 fermier = 1 champ ou 1 enclos, 4 au total. Le <b>camp de bûcherons</b>, la <b>mine de pierre</b> et la <b>mine de fer</b> travaillent sur <b>une pile</b> d’arbres, de rochers ou de gisements collée : plus il y a de travailleurs, plus ça va vite. Les arbres, rochers et gisements s’épuisent : ramène-en de la forêt. La <b>pierre</b> ne s’obtient qu’à la mine de pierre (ou au marché) : au départ, il faut se débrouiller avec la forêt, le bourg et le marché pour construire la première maison, la mine et le camp.</p>
 <p><b>L’eau</b> : chaque habitant boit 1 seau par nuit. Mets des villageois sur le ⛲ puits pour remplir des seaux. Le puits gèle en hiver : fais des réserves !</p>
 <p><b>Les saisons</b> durent 5 jours : 🌸 printemps, ☀️ été, 🍂 automne, ❄️ hiver. En hiver, les cultures gèlent et chaque nuit il faut <b>1 bois pour 2 habitants</b>, sinon le froid peut tuer.</p>
 <p><b>La peur</b> fait baisser le moral chaque nuit. Trop bas, les villageois s’enfuient.</p>
