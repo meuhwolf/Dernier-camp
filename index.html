@@ -141,6 +141,25 @@ svg.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-wid
 #rcats::-webkit-scrollbar{display:none}
 #rcats button{flex:none;min-height:38px;padding:0 14px;border-radius:19px;border:1px solid #4a3a4c;background:#ffffff08;font-weight:800;font-size:14px;color:var(--mut)}
 #rcats button.on{background:var(--txt);border-color:var(--txt);color:#17121a}
+#rlist .rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;padding:6px 2px 4px}
+.mc{position:relative;display:flex;flex-direction:column;align-items:center;aspect-ratio:72/95;width:100%;padding:0;border-radius:8px;overflow:hidden;background:linear-gradient(180deg,#f1e6cc 0%,#e2d2ad 100%);color:var(--ink);border:1px solid #2a1f14;box-shadow:inset 0 0 0 2px #f8efd9,inset 0 0 0 3px #b59a6a,0 6px 12px #0008;font:inherit}
+.mc .h{width:100%;font-size:12px;font-weight:800;line-height:1.15;text-align:center;padding:5px 4px 4px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(180deg,#ffffff22,transparent 60%),var(--hd,#6b4f2a);box-shadow:inset 0 -1px 0 #0005}
+.mc .i{flex:1;display:flex;align-items:center;justify-content:center;font-size:34px;line-height:1;min-height:0}
+.mc .i img{width:78%;max-height:100%;object-fit:contain}
+.mc .s{font-size:12px;font-weight:800;padding-bottom:7px;color:#4a3826;min-height:19px}
+.mc.back{background:repeating-linear-gradient(45deg,#2a2030 0 8px,#231a28 8px 16px);border-color:#000;box-shadow:inset 0 0 0 2px #4a3a4c,0 6px 12px #0008;color:#bba}
+.mc.back .h{background:#00000055;color:#bba}.mc.back .s{color:#a99}
+.mc.back .i{font-size:30px;opacity:.7}
+.rcount{margin:2px 0 4px;color:var(--mut);font-size:14px}
+.rback{border:0;background:none;color:var(--mut);font-weight:800;font-size:15px;padding:6px 0 10px}
+.rdet{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 0 4px}
+.rpile{display:flex;flex-direction:column;width:96px}
+.rpile .mc{width:96px}.rpile .mc+.mc{margin-top:-97px}
+.rpile .mc.multi .s{color:#7a2c0e}
+.rarr{font-size:26px;color:var(--moon);font-weight:800}
+.rpile.one .mc{width:96px}
+#rlist h3{margin:12px 0 4px;font-size:20px}
+.rtx{margin:6px 0;line-height:1.4}
 #rlist .re{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #ffffff10}
 #rlist .ri img{width:40px;height:40px;object-fit:contain}
 img.em{height:1.35em;width:auto;vertical-align:-.32em;margin:0 1px}
@@ -270,7 +289,7 @@ const ROLES={
  loup:{n:'Loup-garou',i:'🐺',d:'Un loup-garou démasqué ! Envoie-le au bûcher.'},
  voyante:{n:'Voyante',i:'🔮',d:'Pose-la sur un villageois : elle découvre s’il est loup-garou. Une fois par jour.'},
  salvateur:{n:'Salvateur',i:'🛡️',d:'Pose-le sur un villageois : il le protège la nuit suivante. Une fois par jour.'},
- chasseur:{n:'Chasseur',i:'🏹',d:"S'il meurt, il emporte quelqu'un avec lui."},
+ chasseur:{n:'Chasseur',i:'🏹',d:"S'il meurt, il emporte quelqu'un avec lui. Sa flèche rend justice : ce jour-là, pas besoin de bûcher."},
  sorciere:{n:'Sorcière',i:'🧪',d:'Une potion de vie (proposée quand les loups tuent) et une potion de mort (pose-la sur un villageois). Chaque potion ne sert qu’une fois par partie. Quand elle a utilisé les deux, elle redevient une simple villageoise.'},
  petite:{n:'Petite Fille',i:'👧',d:'Elle espionne les loups la nuit et rapporte des indices… au risque de se faire prendre.'},
  idiot:{n:'Idiot du village',i:'🃏',d:'Démasqué au bûcher, il a été épargné par le village. Il ne vote plus.'},
@@ -361,7 +380,8 @@ const OPTS=[
  ['tempete','⛈️ Tempêtes','Les graines des champs et parfois un arbre sont emportés.'],
  ['caravane','🐎 Caravanes','Des marchandises gratuites arrivent parfois au marché.'],
  ['impot','💰 Impôt du seigneur','Au début de chaque saison, il faut payer ou refuser.'],
- ['malediction','🌕 Malédiction','À la pleine lune, un villageois peut devenir loup en secret.']
+ ['malediction','🌕 Malédiction','À la pleine lune, un villageois peut devenir loup en secret.'],
+ ['decouverte','📖 Recettes à découvrir','Une recette apparaît quand tu as trouvé toutes ses cartes. Désactive pour tout voir.']
 ];
 const opt=k=>!(META.opt&&META.opt[k]===false);
 function options(){
@@ -541,7 +561,7 @@ function update(dt){
  S.t+=dt;
  ACT=assignAll();
  if(S.t>=DAY*.82&&S.dusk!==S.day){S.dusk=S.day;const out=persons().filter(p=>{const st=stackOf(p.id);return!isH(S.cards[st?.cards[0]])}).length;const hn=Object.values(S.cards).filter(isH).length;if(hn)toast(`La nuit tombe : ${out?out+' villageois dehors. Rentre-les dans les maisons !':'tout le monde est à l’abri.'}`)}
- S.qt=(S.qt||0)+dt;if(S.qt>1){S.qt=0;checkQuests()}
+ S.qt=(S.qt||0)+dt;if(S.qt>1){S.qt=0;checkQuests();newRecipes()}
  const work=.7+S.moral/100*.6;
  for(const s of S.stacks.slice()){
   if(!S.stacks.includes(s)||(drag&&drag.ds===s)){continue}
@@ -884,6 +904,7 @@ async function hunter(){
  const msg=`Le Chasseur a abattu ${t.name}. C'était ${roleTxt(t)}.`;
  await modal('Le Chasseur',`<p>${esc(msg)}</p>`,[{t:'Continuer',v:1,c:'p'}]);
  if(t.role==='loup')moral(10);else moral(-10);
+ S.hunterShot=true;if(S.mustBurn){S.mustBurn=false;S.accused=null;log('La flèche du Chasseur a rendu justice : plus besoin de bûcher aujourd’hui.');toast('🏹 Plus besoin de bûcher aujourd’hui.')}
  await kill(t,msg);
 }
 function checkEnd(){
@@ -941,7 +962,7 @@ async function night(){
  finally{if(S===S0&&!S.over){if(S.day===d0)S.day++;if(S.t>=DAY)S.t=0;S.busy=false;save()}}
 }
 async function nightBody(){
- S.busy=true;
+ S.busy=true;S.hunterShot=false;
  const L=[];
  // bûcher obligatoire
  if(S.mustBurn){const ps=persons();if(ps.length){const ac=S.cards[S.accused];const v=ac&&isP(ac)?ac:pick(ps);
@@ -1024,7 +1045,8 @@ async function nightBody(){
  for(const v of killed){if(!S.cards[v.id])continue;if(v.role==='chevalier'&&killer.get(v))S.tetanus=killer.get(v).id;L.push(`☠ ${v.name} a été dévoré(e) par les loups. C'était ${roleTxt(v)}.`);moral(-10);await kill(v,`${v.name} a été dévoré(e) par les loups.`);if(S.over)return}
  // sorcière : potion de mort
  if(S.poison!=null){const v=S.cards[S.poison];S.poison=null;if(v){L.push(`${v.name} a été retrouvé(e) empoisonné(e). C'était ${roleTxt(v)}.`);if(v.role==='loup')moral(10);await kill(v,`${v.name} est mort(e) empoisonné(e).`);if(S.over)return}}
- const needVote=killed.length&&persons().length;
+ const needVote=killed.length&&persons().length&&!S.hunterShot;
+ if(killed.length&&S.hunterShot)L.push('🏹 La flèche du Chasseur a rendu justice : pas de bûcher obligatoire aujourd’hui.');
  if(needVote){S.mustBurn=true;ensureBucher();L.push('🔥 Le village exige un coupable : quelqu\'un devra monter sur le bûcher avant la nuit.')}
  // matin
  S.day++;S.t=0;
@@ -1146,22 +1168,55 @@ const ACTS=[
  ['🧪','Potion de mort','🧪 Sorcière posée sur un 🧑‍🌾 Villageois'],
  ['❄️','Chauffage (hiver)','Chaque nuit d’hiver : 1 🪵 Bois pour 2 habitants, pris automatiquement']
 ];
-let recCat='Tout',recQ='';
+let recCat='Tout',recQ='',recOpen=null;
+const outKey=r=>{const m=/spawnNear\(s,'(\w+)'\)/.exec(r.run.toString());if(m&&!r.o.startsWith('Au hasard'))return m[1];return null};
+function markSeen(){if(!S.seen)S.seen={};for(const c of Object.values(S.cards))S.seen[c.type]=1}
+const seenK=k=>k==='worker'||!!(S.seen&&S.seen[k]);
+const recKnown=r=>{const ok=outKey(r);return (ok&&made(ok)>0)||[...Object.keys(r.need),...(r.multi?[r.multi]:[])].every(seenK)};
+function newRecipes(){if(!opt('decouverte'))return;markSeen();if(!S.kr){S.kr=R.map(recKnown);return}
+ const nw=[];R.forEach((r,i)=>{if(!S.kr[i]&&recKnown(r)){S.kr[i]=true;const ok=outKey(r);nw.push(ok?T[ok].n:r.l)}});
+ if(nw.length){toast('📖 Nouvelle recette : '+nw.join(', '));log('📖 Recette découverte : '+nw.join(', ')+'.')}}
+const mc=(k,n,hide,cls)=>{if(hide)return`<div class="mc back ${cls||''}"><div class="h">???</div><div class="i">❔</div><div class="s"></div></div>`;
+ const isW=k==='worker',d=isW?{n:'Villageois',k:'person',i:'🧑‍🌾'}:T[k];
+ return`<div class="mc ${cls||''}"><div class="h" style="--hd:${HD[d.k]||'#6b4f2a'}">${esc(d.n)}</div><div class="i">${art(isW?'villageois':k,d.i)}</div><div class="s">${n>1?'×'+n:''}</div></div>`};
 function recipes(){
- const items=[...R.map(r=>{const parts=[];for(const k in r.need)parts.push(part(k,r.need[k]));if(r.multi)parts.push(part(r.multi,1)+' (une ou plusieurs)');
-   const t=r.o.startsWith('Au hasard')?r.l:r.o;const ex=r.o.startsWith('Au hasard')?' → '+esc(r.o.toLowerCase()):'';const q=[...Object.keys(r.need),r.multi||''].map(k=>k&&nm(k)).join(' ')+' '+r.o;
-   return{c:catOf(r),i:outOf(r),t,s:r.t+' s',x:parts.join(' + ')+ex,q}}),
-  ...ACTS.map(a=>({c:'Actions',i:richText(a[0]),t:a[1],s:'',x:richText(esc(a[2])),q:a[2]}))];
- modal('Recettes',`<input id="rq" type="search" placeholder="Chercher : maison, pain, lingot…" autocomplete="off"><div id="rcats">${CATS.map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div><div id="rlist"></div>`,[{t:'Fermer',v:1,c:'p'}]);
+ markSeen();
+ const disc=opt('decouverte');
+ const items=[...R.map((r,i)=>{const ok=outKey(r),ks=[...Object.keys(r.need),...(r.multi?[r.multi]:[])];
+   const known=!disc||recKnown(r);const found=ks.filter(seenK).length;
+   const t=ok?T[ok].n:r.l;const ico=ok?art(ok,T[ok].i):art(Object.keys(r.need).find(k=>k!=='worker'),T[Object.keys(r.need).find(k=>k!=='worker')].i);
+   return{id:'r'+i,r,c:catOf(r),ok,ico,t,known,found,tot:ks.length,q:ks.map(k=>nm(k)).join(' ')+' '+r.o+' '+r.l}}),
+  ...ACTS.map((a,i)=>({id:'a'+i,a,c:'Actions',ico:richText(a[0]),t:a[1],known:true,q:a[2]}))];
+ modal('Recettes',`<div id="rtop"><input id="rq" type="search" placeholder="Chercher : maison, pain, lingot…" autocomplete="off"><div id="rcats">${CATS.map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div></div><div id="rlist"></div>`,[{t:'Fermer',v:1,c:'p'}]);
+ const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const detail=it=>{
+  if(it.a)return`<button class="rback">← Retour</button><div class="rdet"><div class="rpile one">${`<div class="mc"><div class="h">${esc(it.t)}</div><div class="i">${it.ico}</div><div class="s"></div></div>`}</div></div><h3>${esc(it.t)}</h3><p class="rtx">${richText(esc(it.a[2]))}</p>`;
+  const r=it.r,ks=Object.keys(r.need).filter(k=>k!=='worker').sort((a,b)=>(T[a].k==='res'||T[a].k==='food')-(T[b].k==='res'||T[b].k==='food'));
+  const pile=[...ks.map(k=>mc(k,r.need[k],!it.known&&!seenK(k))),...(r.multi?[mc(r.multi,r.mm||1,!it.known&&!seenK(r.multi),'multi')]:[]),...(r.need.worker?[mc('worker',r.need.worker)]:[])];
+  const res=it.known?(it.ok?mc(it.ok,1,false,'res'):`<div class="mc res"><div class="h">${esc(r.l)}</div><div class="i">🎲</div><div class="s">au hasard</div></div>`):mc(null,0,true,'res');
+  let tx;
+  if(!it.known){const KN={res:'une ressource',food:'de la nourriture',loc:'un lieu',bld:'un bâtiment',tool:'un outil',animal:'un animal',water:'de l’eau',coin:'des pièces',person:'un habitant',visitor:'un visiteur',junk:'un déchet',special:'une carte spéciale'};
+   const miss=[...ks,...(r.multi?[r.multi]:[])].filter(k=>!seenK(k));const hint=[...new Set(miss.map(k=>KN[T[k].k]||'une carte'))].join(' et ');
+   tx=`<p class="rtx">🔒 Recette pas encore découverte. Tu as déjà trouvé <b>${it.found}/${it.tot}</b> de ses cartes.</p><p class="rtx">💡 Indice : il te manque ${hint}. Dès que tu l’auras trouvé, la recette se dévoilera.</p>`}
+  else{const parts=Object.keys(r.need).map(k=>part(k,r.need[k]));if(r.multi)parts.push(part(r.multi,r.mm||1)+(r.mm>1?' (ou plus)':' (une ou plusieurs)'));
+   tx=`<p class="rtx">Empile ${parts.join(' + ')}.</p><p class="rtx">➜ <b>${esc(r.o)}</b> · ${r.t} s${r.tool?` · plus rapide avec ${part(r.tool,1)}`:''}${r.gel?' · gèle en hiver ❄️':''}</p>`}
+  return`<button class="rback">← Retour</button><div class="rdet"><div class="rpile">${pile.join('')}</div><div class="rarr">➜</div><div class="rpile one">${res}</div></div><h3>${it.known?esc(r.l):'Recette inconnue'}</h3>${tx}`};
  const draw=()=>{
-  const q=recQ.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-  const f=items.filter(it=>(recCat==='Tout'||it.c===recCat)&&(!q||(it.t+' '+it.q).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q)));
-  $('#rlist').innerHTML=f.map(it=>`<div class="re"><span class="ri">${it.i}</span><div><b>${esc(it.t)}</b>${it.s?` <small>${it.s}</small>`:''}<div class="ing">${it.x}</div></div></div>`).join('')||'<p>Aucune recette trouvée.</p>';
+  $('#rtop').style.display=recOpen?'none':'';
+  if(recOpen){const it=items.find(x=>x.id===recOpen);$('#rlist').innerHTML=detail(it);$('#mbox').scrollTop=0;return}
+  const q=norm(recQ.trim());
+  const f=items.filter(it=>(recCat==='Tout'||it.c===recCat)&&(!q||(it.known&&norm(it.t+' '+it.q).includes(q))));
+  f.sort((a,b)=>(a.known?(a.r?0:1):2)-(b.known?(b.r?0:1):2));
+  const nk=items.filter(x=>x.r&&x.known).length,nt=items.filter(x=>x.r).length;
+  $('#rlist').innerHTML=(disc?`<p class="rcount">📖 Recettes découvertes : <b>${nk}/${nt}</b></p>`:'')+`<div class="rgrid">${f.map(it=>it.known
+   ?`<button class="mc" data-id="${it.id}"><div class="h" style="--hd:${it.a?'#4a3a6b':HD[it.ok?T[it.ok].k:'loc']||'#6b4f2a'}">${esc(it.t)}</div><div class="i">${it.ico}</div><div class="s">${it.r?it.r.t+' s':'action'}</div></button>`
+   :`<button class="mc back" data-id="${it.id}"><div class="h">???</div><div class="i">❔</div><div class="s">${it.found}/${it.tot}</div></button>`).join('')}</div>`+(f.length?'':'<p>Aucune recette trouvée.</p>');
   document.querySelectorAll('#rcats button').forEach(b=>b.classList.toggle('on',b.dataset.c===recCat));
  };
- $('#rq').value=recQ;
+ recOpen=null;$('#rq').value=recQ;
  $('#rq').oninput=e=>{recQ=e.target.value;if(recQ)recCat='Tout';draw()};
  $('#rcats').onclick=e=>{const b=e.target.closest('button');if(!b)return;recCat=b.dataset.c;draw()};
+ $('#rlist').onclick=e=>{if(e.target.closest('.rback')){recOpen=null;draw();return}const b=e.target.closest('.rgrid .mc');if(b){recOpen=b.dataset.id;draw()}};
  draw();
 }
 function help(menu){
