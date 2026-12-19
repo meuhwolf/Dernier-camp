@@ -154,6 +154,25 @@ img.em{height:1.35em;width:auto;vertical-align:-.32em;margin:0 1px}
 .opt i{flex:none;width:46px;height:26px;border-radius:13px;background:#3a2d3c;position:relative;transition:background .2s}
 .opt i::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#bdb3be;transition:left .2s,background .2s}
 .opt.on i{background:#8c2026}.opt.on i::after{left:23px;background:#fff}
+#mbox .sh-top{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:14px;background:linear-gradient(180deg,#2c2331,#1c1520);border:1px solid #4a3a4c;margin-bottom:4px}
+#mbox .sh-top span{color:var(--mut);font-weight:700}
+#mbox .sh-top b{font-size:22px;color:var(--gold)}
+.shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+.si{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px 10px;border-radius:14px;border:1px solid #4a3a4c;background:linear-gradient(180deg,#2a2130,#1a141e);color:var(--txt);text-align:center;position:relative;box-shadow:inset 0 1px 0 #ffffff10}
+.si:active{transform:scale(.97)}
+.si .sic{width:58px;height:58px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(180deg,#f1e6cc,#dccba4);box-shadow:inset 0 0 0 2px #b59a6a;font-size:32px}
+.si .sic img{width:46px;height:46px;object-fit:contain}
+.si .sin{display:flex;flex-direction:column;gap:2px;min-height:40px}
+.si .sin b{font-size:15px;line-height:1.15}
+.si .sin small{font-size:12.5px;color:var(--mut);line-height:1.2}
+.si .pr{font-weight:800;font-size:15px;color:#1b141e;background:linear-gradient(180deg,#f0d27a,#c9973a);padding:3px 12px;border-radius:999px;box-shadow:0 2px 0 #0008}
+.si .pr::after{content:' pièces';font-size:12px;font-weight:700}
+.si.no{opacity:.45}
+.si .stk{font-size:12.5px;font-weight:700;color:var(--gold)}
+.si.out .stk{color:#f0a59f}
+.si.out .pr{text-decoration:line-through}
+.si.no .pr{background:#4a3a4c;color:var(--mut)}
+#mbox .sh-tip{font-size:14px;color:var(--mut);margin-top:12px}
 #mbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 #mbtn button{flex:1 1 140px;min-height:48px;border-radius:12px;border:1px solid #4a3a4c;background:#ffffff0a;font-weight:800;font-size:16px;color:var(--txt)}
 #mbtn button.p{background:linear-gradient(180deg,#ece0c4,#cdb98e);border-color:#ece0c4;color:#1b141e}
@@ -260,17 +279,6 @@ const RUINES=[['lingot',18],['argent',12],['pieces',20],['balle',7],['parchemin'
 const CIMET=[['indice',36],['pieces',14],['parchemin',10],['argent',8],['herbe',8],['rien',22]];
 const LIEUX=['marais','ruines','cimetiere'];
 const VAL={seau:1,ferme:0,herbe:2,parchemin:6,baie:1,pomme:1,champignon:1,viande:1,viandecuite:2,oeuf:1,lait:1,pain:2,conserve:2,bois:1,pierre:1,planche:2,graine:1,ble:1,peau:8,minerai:2,charbon:1,argent:4,lingot:4,hache:6,pioche:6,verrou:4,balle:5,poule:2,chevre:3};
-const PACKS=[
- {n:'Sac de graines',c:3,d:'3 graines',g:()=>['graine','graine','graine']},
- {n:'Panier du fermier',c:5,d:'3 vivres au hasard',g:()=>[0,0,0].map(()=>loot([['pain',3],['oeuf',3],['lait',3],['conserve',2],['viande',3],['pomme',3]]))},
- {n:'Lot du charpentier',c:6,d:'4 matériaux au hasard',g:()=>[0,0,0,0].map(()=>loot([['planche',4],['pierre',4],['bois',3],['minerai',2],['charbon',2]]))},
- {n:'Poule',c:4,d:'Pond des œufs sur un enclos',g:()=>['poule']},
- {n:'Chèvre',c:6,d:'Donne du lait sur un enclos',g:()=>['chevre']},
- {n:'Verrou',c:7,d:'Pour une maison',g:()=>['verrou']},
- {n:'Annonce au crieur',c:8,d:'Un voyageur arrive tout de suite',g:()=>['voyageur']},
- {n:'Outil du forgeron',c:10,d:'Une hache ou une pioche',g:()=>[pick(['hache','pioche'])]},
- {n:'Carte de la région',c:12,d:'Révèle un nouveau lieu à explorer',g:()=>['lieu']}
-];
 const SEA=[
  {n:'Printemps',i:'🌸',bg:'#1c2a1b',d:'Les champs poussent plus vite et les voyageurs sont plus nombreux.'},
  {n:'Été',i:'☀️',bg:'#262a17',d:'Les buissons donnent double récolte, mais la nourriture pourrit plus vite.'},
@@ -1145,17 +1153,51 @@ function giveCoins(n,near){
  for(let i=0;i<n;i++)s.cards.push(mk('piece').id);
 }
 function pay(n){const cs=coins();if(cs.length<n)return false;cs.slice(0,n).forEach(c=>removeCard(c.id));return true}
-async function shop(){
- for(;;){
-  const have=coins().length;
-  const r=await modal('Le marché',`<p>Tu as <b>${have} pièce${have>1?'s':''}</b>. Pour vendre, pose tes cartes sur le marché.</p><div class="log">${PACKS.map(p=>`<p><b>${p.n}</b> · ${p.c} 🪙<br>${p.d}</p>`).join('')}</div>`,
-   [...PACKS.map((p,i)=>({t:`${p.n} (${p.c})`,v:i,c:have>=p.c?'p':''})),{t:'Fermer',v:-1}]);
-  if(r<0||r==null)return;
-  const pk=PACKS[r];
-  if(!pay(pk.c)){toast('Pas assez de pièces.');continue}
-  const s=mkt();pk.g().forEach(t=>gain(s,t));
-  log(`Achat au marché : ${pk.n}.`);toast(`Acheté : ${pk.n}.`);save();
- }
+// étal du marché : chaque achat donne exactement ce qui est écrit
+const SHOP=[
+ {c:'Vivres',n:'2 pains',p:5,q:2,g:[['pain',2]]},
+ {c:'Vivres',n:'2 conserves',p:5,q:1,g:[['conserve',2]],d:'Ne pourrissent jamais'},
+ {c:'Vivres',n:'2 seaux d’eau',p:3,q:2,g:[['seau',2]]},
+ {c:'Vivres',n:'2 viandes cuites',p:5,q:1,g:[['viandecuite',2]]},
+ {c:'Matériaux',n:'3 bois',p:3,q:2,g:[['bois',3]]},
+ {c:'Matériaux',n:'3 pierres',p:3,q:2,g:[['pierre',3]]},
+ {c:'Matériaux',n:'2 planches',p:5,q:1,g:[['planche',2]]},
+ {c:'Matériaux',n:'2 charbons',p:3,q:1,g:[['charbon',2]]},
+ {c:'Matériaux',n:'1 lingot de fer',p:6,q:1,r:2,g:[['lingot',1]]},
+ {c:'Ferme',n:'3 graines',p:3,q:1,g:[['graine',3]]},
+ {c:'Ferme',n:'1 poule',p:4,q:1,r:3,g:[['poule',1]],d:'Pond des œufs sur un enclos'},
+ {c:'Ferme',n:'1 chèvre',p:6,q:1,r:3,g:[['chevre',1]],d:'Donne du lait sur un enclos'},
+ {c:'Ferme',n:'2 herbes médicinales',p:5,q:1,r:2,g:[['herbe',2]],d:'Soignent les malades'},
+ {c:'Outils',n:'1 hache',p:10,q:1,r:5,g:[['hache',1]],d:'Bois et forêt plus vite'},
+ {c:'Outils',n:'1 pioche',p:10,q:1,r:5,g:[['pioche',1]],d:'Pierre et mine plus vite'},
+ {c:'Outils',n:'1 verrou',p:7,q:1,r:3,g:[['verrou',1]],d:'Protège mieux une maison'},
+ {c:'Spécial',n:'Annonce au crieur',p:8,q:1,r:3,g:[['voyageur',1]],d:'Un voyageur arrive tout de suite'},
+ {c:'Spécial',n:'Carte de la région',p:12,q:1,r:5,g:[['lieu',1]],d:'Révèle un lieu pas encore découvert'},
+ {c:'Spécial',n:'1 parchemin ancien',p:14,q:1,r:5,g:[['parchemin',1]],d:'Révèle le camp d’un villageois'}
+];
+let shopCat='Vivres';
+// stock : q articles, remis tous les r jours (1 par défaut)
+function stock(i){const x=SHOP[i];if(!S.shop)S.shop={};let s=S.shop[x.n];const r=x.r||1;
+ if(!s||S.day-s.d>=r){s={n:x.q,d:S.day-((S.day-1)%r)};S.shop[x.n]=s}
+ return s}
+const restock=i=>{const x=SHOP[i],r=x.r||1,s=stock(i);const k=s.d+r-S.day;return k<=1?'demain':`dans ${k} jours`};
+function shop(){
+ const cats=[...new Set(SHOP.map(x=>x.c))];
+ modal('Le marché',`<div class="sh-top"><span>Ta bourse</span><b id="shc">0</b></div><div id="rcats">${cats.map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div><div id="shg" class="shop"></div><p class="sh-tip">Le stock est limité et revient avec le temps (chaque matin pour les vivres, plus lentement pour les outils et les objets rares). Pour vendre : pose tes cartes sur le 🏪 Marché. Le prix de chaque carte est dans l’onglet Rôles → Cartes.</p>`,[{t:'Fermer',v:1,c:'p'}]);
+ const draw=()=>{
+  const have=coins().length;$('#shc').innerHTML=`${have} ${art('piece','🪙','em')}`;
+  document.querySelectorAll('#rcats button').forEach(b=>b.classList.toggle('on',b.dataset.c===shopCat));
+  $('#shg').innerHTML=SHOP.map((x,i)=>x.c!==shopCat?'':(()=>{const k=x.ic||x.g[0][0];const ico=k==='lieu'?'🗺️':art(k,T[k].i);
+   const st=stock(i);const out=st.n<=0;
+   return`<button class="si${have<x.p||out?' no':''}${out?' out':''}" data-i="${i}"><span class="sic">${ico}</span><span class="sin"><b>${esc(x.n)}</b>${x.d?`<small>${esc(x.d)}</small>`:''}</span><span class="stk">${out?'Épuisé · retour '+restock(i):`Reste ${st.n}`}</span><span class="pr">${x.p}</span></button>`})()).join('');
+ };
+ $('#rcats').onclick=e=>{const b=e.target.closest('button');if(!b)return;shopCat=b.dataset.c;draw()};
+ $('#shg').onclick=e=>{const b=e.target.closest('.si');if(!b)return;const x=SHOP[+b.dataset.i];
+  const st=stock(+b.dataset.i);if(st.n<=0){toast(`Épuisé : de retour ${restock(+b.dataset.i)}.`);return}
+  if(!pay(x.p)){toast(`Il te manque ${x.p-coins().length} pièce${x.p-coins().length>1?'s':''}.`);return}
+  st.n--;const s=mkt();for(const [t,n] of x.g)for(let k=0;k<n;k++)gain(s,t);
+  log(`Achat au marché : ${x.n} (${x.p} pièces).`);toast(`Acheté : ${x.n}.`);save();draw()};
+ draw();
 }
 
 /* ---------- Lieux ---------- */
@@ -1186,7 +1228,7 @@ const made=t=>S.st.made[t]||0;
 const QUESTS=[
  {id:'maison',n:'Un toit',d:'Construire une maison',p:()=>[Object.values(S.cards).filter(isH).length,1],r:'3 pièces',g(){giveCoins(3)}},
  {id:'pain',n:'Pain quotidien',d:'Obtenir un pain',p:()=>[made('pain'),1],r:'2 graines et 2 pièces',g(){const s=mkt();spawnNear(s,'graine');spawnNear(s,'graine');giveCoins(2)}},
- {id:'pop4',n:'Bouches à nourrir',d:'Atteindre 4 habitants',p:()=>[persons().length,4],r:'Panier du fermier',g(){const s=mkt();PACKS[1].g().forEach(t=>spawnNear(s,t))}},
+ {id:'pop4',n:'Bouches à nourrir',d:'Atteindre 4 habitants',p:()=>[persons().length,4],r:'2 pains et 2 seaux d’eau',g(){const s=mkt();['pain','pain','seau','seau'].forEach(t=>spawnNear(s,t))}},
  {id:'vente',n:'Marchand',d:'Vendre 10 cartes au marché',p:()=>[S.st.sold,10],r:'5 pièces',g(){giveCoins(5)}},
  {id:'forge',n:'Forgeron',d:'Construire une forge',p:()=>[has('forge')||made('forge')?1:0,1],r:'2 lingots de fer',g(){const s=mkt();spawnNear(s,'lingot');spawnNear(s,'lingot')}},
  {id:'equip',n:'Bien équipé',d:'Équiper 2 outils',p:()=>[S.st.equip,2],r:'4 pièces',g(){giveCoins(4)}},
