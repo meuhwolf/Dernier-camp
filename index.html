@@ -274,7 +274,7 @@ const ROLES={
  sorciere:{n:'Sorcière',i:'🧪',d:'Une potion de vie (proposée quand les loups tuent) et une potion de mort (pose-la sur un villageois). Chaque potion ne sert qu’une fois par partie. Quand elle a utilisé les deux, elle redevient une simple villageoise.'},
  petite:{n:'Petite Fille',i:'👧',d:'Elle espionne les loups la nuit et rapporte des indices… au risque de se faire prendre.'},
  idiot:{n:'Idiot du village',i:'🃏',d:'Démasqué au bûcher, il a été épargné par le village. Il ne vote plus.'},
- cupidon:{n:'Cupidon',i:'💘',d:'À son arrivée, il lie deux amoureux. Ils se disent tout : si l’un est un loup, il est démasqué. Sur la même tâche, ils travaillent 30 % plus vite. Mais si l’un meurt, l’autre meurt de chagrin.'},
+ cupidon:{n:'Cupidon',i:'💘',d:'À son arrivée, il lie deux amoureux. Ils se disent tout : si l’un est un loup, il est démasqué. Sur la même tâche, ils travaillent 30 % plus vite, et ils peuvent vivre dans la même maison. Mais si l’un meurt, l’autre meurt de chagrin.'},
  ancien:{n:'Ancien',i:'👴',d:'Il résiste à la première attaque des loups. Mais si le village le brûle, tous les rôles perdent leurs pouvoirs.'},
  corbeau:{n:'Corbeau',i:'🪶',d:'Pose-le sur un villageois : celui-ci recevra 2 voix de plus au prochain vote du village. Une fois par jour.'},
  renard:{n:'Renard',i:'🦊',d:'Pose-le sur un villageois : il flaire cette personne et ses 2 voisins les plus proches, et sait si un loup s’y cache. S’il ne trouve rien, il perd son flair.'},
@@ -388,7 +388,10 @@ const isP=c=>c&&c.type==='villageois';
 // l'Idiot reste caché (il ressemble à un villageois) tant qu'il n'a pas été envoyé au bûcher
 const hidRole=p=>p.role==='villageois'||p.role==='loup'||(p.role==='idiot'&&!p.revealed);
 const isH=c=>c&&(c.type==='maison'||c.type==='maisonp');
-const homeOf=p=>Object.values(S.cards).find(c=>isH(c)&&c.res===p.id);
+const homeOf=p=>Object.values(S.cards).find(c=>isH(c)&&(c.res===p.id||c.res2===p.id));
+const isLov=(a,b)=>!!(S.lovers&&a&&b&&a.id!==b.id&&S.lovers.includes(a.id)&&S.lovers.includes(b.id));
+function unhome(p){const hm=homeOf(p);if(!hm)return;if(hm.res===p.id){if(hm.res2!=null)hm.res=hm.res2;else delete hm.res}delete hm.res2;refresh(hm)}
+const resTxt=c=>[c.res,c.res2].map(id=>S.cards[id]).filter(Boolean).map(p=>p.name).join(' 💘 ');
 const persons=()=>Object.values(S.cards).filter(isP);
 const wolves=()=>persons().filter(p=>p.role==='loup');
 const role=r=>persons().find(p=>p.role===r);
@@ -400,7 +403,7 @@ function mk(type,extra){const c={id:S.nid++,type,...extra};const d=T[type];if(d.
 function addStack(ids,x,y){const s={id:S.nid++,x,y,cards:ids,task:null};S.stacks.push(s);return s}
 function removeStack(s){const i=S.stacks.indexOf(s);if(i>=0)S.stacks.splice(i,1);const pb=pbs.get(s.id);if(pb){pb.remove();pbs.delete(s.id)}}
 function removeCard(id){const s=stackOf(id);if(s){s.cards.splice(s.cards.indexOf(id),1);if(!s.cards.length)removeStack(s)}delete S.cards[id];const el=els.get(id);if(el){el.remove();els.delete(id)}}
-function take(s,type,n){if(type==='maison')for(const id of s.cards){const c=S.cards[id];if(c.type==='maison'&&c.res){delete c.res}}
+function take(s,type,n){if(type==='maison')for(const id of s.cards){const c=S.cards[id];if(c.type==='maison'&&c.res){delete c.res;delete c.res2}}
  for(let k=0;k<n;k++){const id=s.cards.find(i=>S.cards[i].type===type);if(id!=null)removeCard(id)}}
 function useLoc(s,type){const id=s.cards.find(i=>S.cards[i].type===type);const c=S.cards[id];if(!c)return;c.u--;if(c.u<=0)removeCard(id);else refresh(c)}
 function overlap(s,x,y){const h=CH+(s.cards.length-1)*OFF;return x<s.x+CW+4&&x+CW+4>s.x&&y<s.y+h+4&&y+CH+4>s.y}
@@ -605,7 +608,7 @@ function cardHTML(c){
   if(S.mustBurn&&S.accused===c.id)bd+='<span>⚖️</span>';
  }else if(d.f)sub='+'+d.f+' repas';
  else if(c.u!=null)sub='×'+c.u;
- else if(isH(c))sub=c.res&&S.cards[c.res]?S.cards[c.res].name:'Libre';
+ else if(isH(c))sub=resTxt(c)||'Libre';
  else if(c.type==='bucher'&&S.mustBurn&&S.cards[S.accused])sub='⚖️ '+S.cards[S.accused].name;
  if(c.lock)bd+='<span>🔒</span>';
  if(c.fert)bd+=`<span>♻️${c.fert}</span>`;
@@ -742,10 +745,15 @@ async function drop(ds,p,trash){
  if(root.type==='voyageur'&&T[top.type].k==='food'&&ds.cards.length===1){removeCard(top.id);await join(root);return}
  const pIn=ds.cards.map(id=>S.cards[id]).filter(isP);
  if(isH(root)&&pIn.length){
-  const p0=pIn[0],cur=root.res&&S.cards[root.res];
-  if(pIn.length>1||tgt.cards.some(id=>isP(S.cards[id]))){toast('Une maison ne peut accueillir qu’un seul villageois.');nudge(ds,tgt);return}
-  if(cur&&cur.id!==p0.id){toast(`Cette maison est déjà celle de ${cur.name}.`);nudge(ds,tgt);return}
-  if(!cur){const old=homeOf(p0);if(old){delete old.res;refresh(old)}root.res=p0.id;refresh(root);toast(`${p0.name} s’installe dans cette maison.`)}
+  const p0=pIn[0],cur=root.res&&S.cards[root.res],inside=tgt.cards.map(id=>S.cards[id]).filter(isP);
+  const all=[...inside,...pIn],couple=all.length===2&&isLov(all[0],all[1]);
+  if(all.length>2||(all.length===2&&!couple)){toast(S.lovers?'Une maison n’accueille qu’un seul villageois… sauf les deux amoureux 💘.':'Une maison ne peut accueillir qu’un seul villageois.');nudge(ds,tgt);return}
+  const owners=[cur,root.res2!=null&&S.cards[root.res2]].filter(Boolean);
+  if(owners.some(o=>!pIn.includes(o)&&!pIn.every(p=>isLov(o,p)))){toast(`Cette maison est déjà celle de ${resTxt(root)}.`);nudge(ds,tgt);return}
+  for(const p of pIn){if(p.id===root.res||p.id===root.res2)continue;unhome(p);
+   if(!root.res||!S.cards[root.res])root.res=p.id;else root.res2=p.id;
+   toast(root.res2!=null?`${resTxt(root)} vivent ensemble 💘`:`${p.name} s’installe dans cette maison.`)}
+  refresh(root);
  }
  if(ds.cards.length===1){
   if(top.type==='verrou'&&(root.type==='maison'||root.type==='maisonp')){
@@ -826,7 +834,7 @@ const wname=p=>p.wt==='blanc'?'Loup Blanc':p.wt==='infect'?'Infect Père des Lou
 const roleTxt=p=>p.role==='loup'?(p.wt==='blanc'?'le Loup Blanc':p.wt==='infect'?'l’Infect Père des Loups':'un loup-garou'):(p.role==='villageois'?'un simple villageois':ROLES[p.role].n);
 async function kill(p,msg){
  if(!S.cards[p.id])return;
- const hm=homeOf(p);if(hm){delete hm.res;refresh(hm)}
+ unhome(p);
  removeCard(p.id);log(msg);
  if(S.lovers&&S.lovers.includes(p.id)){const o=S.cards[S.lovers.find(id=>id!==p.id)];S.lovers=null;
   if(o){toast(`${o.name} meurt de chagrin…`);moral(-5);await kill(o,`${o.name} est mort(e) de chagrin après la mort de ${p.name}. C'était ${roleTxt(o)}.`)}}
@@ -962,7 +970,7 @@ async function nightBody(){
   else L.push('Les feux ont réchauffé les maisons toute la nuit.')}
  // la peur
  moral((wolves().length?-6:-3)-LV());
- if(S.moral<20&&persons().length>2&&rnd()<.4){const v=pick(persons());const hm=homeOf(v);if(hm){delete hm.res;refresh(hm)}removeCard(v.id);L.push(`Terrifié(e), ${v.name} a fui le village pendant la nuit.`);if(checkEnd())return}
+ if(S.moral<20&&persons().length>2&&rnd()<.4){const v=pick(persons());unhome(v);removeCard(v.id);L.push(`Terrifié(e), ${v.name} a fui le village pendant la nuit.`);if(checkEnd())return}
  // voyageurs
  for(const c of Object.values(S.cards))if(c.type==='voyageur'){removeCard(c.id);L.push('Un voyageur a repris la route.')}
  // tétanos du Chevalier
@@ -1041,7 +1049,7 @@ function randomEvent(){
  const piles=S.stacks.filter(s=>s.cards.length>=3&&s.cards.every(id=>['res','food'].includes(T[S.cards[id].type].k)));
  if(piles.length||bl.length)add('incendie',()=>{
   if(piles.length&&(rnd()<.6||!bl.length)){const s=pick(piles);const n=Math.min(6,Math.ceil(s.cards.length/2));const nm=T[S.cards[s.cards[0]].type].n;s.cards.slice(-n).forEach(id=>removeCard(id));return`🔥 Incendie ! ${n} carte${n>1?'s':''} « ${nm} » ${n>1?'sont parties':'est partie'} en fumée.`}
-  const b=pick(bl);const hm=b.res&&S.cards[b.res];removeCard(b.id);return`🔥 Incendie ! ${T[b.type].n} a brûlé${hm?` (c’était la maison de ${hm.name})`:''}.`});
+  const b=pick(bl);const hn=resTxt(b);removeCard(b.id);return`🔥 Incendie ! ${T[b.type].n} a brûlé${hn?` (c’était la maison de ${hn})`:''}.`});
  if(coins().length>=3||Object.values(S.cards).some(c=>T[c.type].k==='food'))add('voleurs',()=>{
   const cs=coins();const nc=Math.floor(cs.length*.4);cs.slice(0,nc).forEach(c=>removeCard(c.id));
   const fs=Object.values(S.cards).filter(c=>T[c.type].k==='food').sort(()=>rnd()-.5).slice(0,4);fs.forEach(c=>removeCard(c.id));
@@ -1101,7 +1109,7 @@ function info(c){
   if(c.fr!=null)h+=`<p>Pourrit dans ${Math.ceil(c.fr)} s (sauf sur un entrepôt).</p>`;
   if(c.lock)h+='<p>Verrouillée 🔒</p>';
   if(c.fert)h+=`<p>Compost : +2 blés ${c.fert>1?`pour les ${c.fert} prochaines récoltes`:'à la prochaine récolte'}.</p>`;
-  if(isH(c))h+=`<p>${c.res&&S.cards[c.res]?'Habitée par '+esc(S.cards[c.res].name)+'.':'Libre : pose un villageois dessus pour qu’il s’y installe.'}</p>`;
+  if(isH(c))h+=`<p>${resTxt(c)?'Habitée par '+esc(resTxt(c))+'.':'Libre : pose un villageois dessus pour qu’il s’y installe.'}</p>`+(S.lovers?'<p>💘 Les deux amoureux peuvent vivre dans la même maison.</p>':'');
   if(c.u!=null)h+=`<p>Encore ${c.u} récolte${c.u>1?'s':''}.</p>`;
   if(!h)h='<p>Ressource. Consulte les recettes pour savoir à quoi elle sert.</p>';
  }
@@ -1365,7 +1373,8 @@ function start(data){
   for(const s of S.stacks.slice()){if(S.cards[s.cards[0]]?.type!=='entrepot'||s.cards.length<=11)continue;const ex=s.cards.splice(11);const q=findSpot(s.x+CW+10,s.y);addStack(ex,q.x,q.y)}
   for(const s of S.stacks.slice()){const r=S.cards[s.cards[0]];if(!isH(r))continue;const ps=s.cards.filter(id=>isP(S.cards[id]));
    if(!r.res&&ps.length)r.res=ps[0];
-   for(const id of ps.slice(1)){s.cards.splice(s.cards.indexOf(id),1);const q=findSpot(s.x+CW+10,s.y);addStack([id],q.x,q.y)}}
+   const keep=ps.length===2&&isLov(S.cards[ps[0]],S.cards[ps[1]]);if(keep)r.res2=ps.find(id=>id!==r.res);
+   for(const id of ps.slice(keep?2:1)){s.cards.splice(s.cards.indexOf(id),1);const q=findSpot(s.x+CW+10,s.y);addStack([id],q.x,q.y)}}
  }
  else newGame();
  requestAnimationFrame(loop);
