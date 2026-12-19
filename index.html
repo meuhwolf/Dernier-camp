@@ -203,13 +203,20 @@ const T={
  baie:{n:'Baies',i:'🫐',k:'food',f:1,sp:150},
  pomme:{n:'Pomme',i:'🍎',k:'food',f:1,sp:220},
  champignon:{n:'Champignon',i:'🍄',k:'food',f:1,sp:120},
- viande:{n:'Viande crue',i:'🥩',k:'food',f:1,sp:90,d:'Cuis-la sur un feu de camp pour qu’elle nourrisse plus.'},
+ viande:{n:'Viande crue',i:'🥩',k:'food',f:1,sp:90,d:'S’obtient en posant un villageois sur une poule (1 viande) ou une chèvre (2 viandes). Cuis-la sur un feu de camp pour qu’elle nourrisse plus.'},
  viandecuite:{n:'Viande cuite',i:'🍖',k:'food',f:3,sp:220},
  oeuf:{n:'Œuf',i:'🥚',k:'food',f:1,sp:200},
  lait:{n:'Lait',i:'🥛',k:'food',f:1,sp:130},
  pain:{n:'Pain',i:'🍞',k:'food',f:3,sp:260},
+ omelette:{n:'Omelette',i:'🍳',k:'food',f:4,sp:150},
+ fromage:{n:'Fromage',i:'🧀',k:'food',f:4,sp:600,d:'Se garde très longtemps.'},
+ ragout:{n:'Ragoût',i:'🍲',k:'food',f:6,sp:220},
+ gateau:{n:'Gâteau',i:'🍰',k:'food',f:6,sp:250},
+ tourte:{n:'Tourte',i:'🥧',k:'food',f:7,sp:300},
+ confiture:{n:'Confiture',i:'🍯',k:'food',f:5,d:'Ne pourrit jamais.'},
  conserve:{n:'Conserve',i:'🥫',k:'food',f:2,d:'Ne pourrit jamais.'},
- pourri:{n:'Pourri',i:'🦠',k:'junk',d:'Nourriture avariée. Jette-la.'},
+ pourri:{n:'Pourri',i:'🦠',k:'junk',d:'Nourriture avariée. Un villageois et 3 cartes pourries font du compost.'},
+ compost:{n:'Compost',i:'♻️',k:'res',d:'Pose-le sur un champ : la prochaine récolte donne 2 blés de plus. Jusqu’à 3 compost d’avance par champ.'},
  bois:{n:'Bois',i:'🪵',k:'res'},
  pierre:{n:'Pierre',i:'🪨',k:'res'},
  planche:{n:'Planches',i:'🟫',k:'res'},
@@ -221,30 +228,33 @@ const T={
  herbe:{n:'Herbes médicinales',i:'🪷',k:'res',d:'Pose-en une sur un villageois malade pour le soigner.'},
  parchemin:{n:'Parchemin ancien',i:'📜',k:'tool',d:'Pose-le sur un villageois : il révèle s’il est loup-garou ou innocent. Usage unique.'},
  peau:{n:'Peau de loup',i:'🐺',k:'res',d:"Trophée d'un loup-garou démasqué. Servira plus tard au commerce."},
- arbre:{n:'Arbre',i:'🌳',k:'loc',u:3},
- rocher:{n:'Rocher',i:'⛰️',k:'loc',u:3},
+ arbre:{n:'Arbre',i:'🌳',k:'loc',u:3,d:'Se coupe uniquement avec un camp de bûcherons collé, où travaille un bûcheron.'},
+ rocher:{n:'Rocher',i:'⛰️',k:'loc',u:3,d:'Se taille uniquement avec une mine de pierre collée, où travaille un mineur.'},
  buisson:{n:'Buisson',i:'🌿',k:'loc',u:4},
  foret:{n:'Forêt',i:'🌲',k:'loc',d:'Pose un villageois dessus pour explorer : bois, nourriture, gibier, animaux…'},
  bourg:{n:'Bourg',i:'🏘️',k:'loc',d:'Pose un villageois dessus pour une expédition : planches, pain, conserves… et parfois un voyageur.'},
- poule:{n:'Poule',i:'🐔',k:'animal',d:'Sur un enclos, elle pond des œufs. Les loups peuvent la dévorer.'},
- chevre:{n:'Chèvre',i:'🐐',k:'animal',d:'Sur un enclos, elle donne du lait. Les loups peuvent la dévorer.'},
- feu:{n:'Feu de camp',i:'🏕️',k:'bld',d:'Pose de la viande ou du blé dessus pour cuisiner.'},
- scierie:{n:'Scierie',i:'🪚',k:'bld',d:'Pose du bois dessus : chaque paire de bois devient une planche, toute seule. Un arbre collé à la scierie y envoie son bois.'},
+ poule:{n:'Poule',i:'🐔',k:'animal',d:'Sur un enclos (avec un fermier), elle pond des œufs. Elle mange 1 blé et boit 1 seau par nuit. Les loups peuvent la dévorer.'},
+ chevre:{n:'Chèvre',i:'🐐',k:'animal',d:'Sur un enclos (avec un fermier), elle donne du lait. Elle mange 1 blé et boit 1 seau par nuit. Les loups peuvent la dévorer.'},
+ feu:{n:'Feu de camp',i:'🏕️',k:'bld',d:'Pose un villageois dessus, puis de la viande, du blé ou du bois : il les cuit (viande cuite, pain, charbon). Avec les bons ingrédients, il cuisine des plats.'},
+ scierie:{n:'Scierie',i:'🪚',k:'bld',d:'Pose un villageois et du bois dessus : chaque paire de bois devient une planche. Un arbre collé à la scierie y envoie son bois.'},
  maison:{n:'Maison',i:'🛖',k:'bld',d:'Abrite un seul villageois. Il n’est protégé que s’il est posé dessus quand la nuit tombe. Une attaque contre lui échoue alors 4 fois sur 10 (6 sur 10 avec un verrou).'},
  maisonp:{n:'Maison en pierre',i:'🏠',k:'bld',d:'Abrite un seul villageois. Il n’est protégé que s’il est posé dessus quand la nuit tombe. Une attaque contre lui échoue alors 3 fois sur 4 (9 sur 10 avec un verrou).'},
  entrepot:{n:'Entrepôt',i:'🏚️',k:'bld',d:'Contient 10 cartes au maximum. Ce qui est posé dessus ne pourrit pas.'},
- enclos:{n:'Enclos',i:'🚧',k:'bld',d:'Pose des poules et des chèvres dessus pour qu’elles produisent.'},
- champ:{n:'Champ',i:'🌻',k:'bld',d:'Pose des graines dessus pour faire pousser du blé.'},
+ enclos:{n:'Enclos',i:'🚧',k:'bld',d:'Pose des poules et des chèvres dessus. Il ne produit que s’il est collé à une ferme avec un fermier libre (comme un champ).'},
+ champ:{n:'Champ',i:'🌻',k:'bld',d:'Pose des graines dessus. Il ne pousse que s’il est collé à une ferme avec un fermier libre.'},
  tour:{n:'Tour de guet',i:'🗼',k:'bld',d:'Donne parfois un indice le matin.'},
- ferme:{n:'Ferme',i:'🐄',k:'bld',d:'Pose jusqu’à 4 villageois dessus. Chaque champ collé à la ferme (à gauche, à droite, au-dessus ou en dessous) donne 1 blé de plus par fermier.'},
- mine:{n:'Mine',i:'🕳️',k:'loc',d:'Pose un villageois dessus pour extraire du minerai de fer, du charbon et parfois de l’argent. Inépuisable.'},
- forge:{n:'Forge',i:'⚒️',k:'bld',d:'Fond le minerai en lingots et fabrique outils, verrous et balles d’argent.'},
+ camp:{n:'Camp de bûcherons',i:'⛺',k:'bld',d:'Pose jusqu’à 4 villageois dessus. Chaque bûcheron coupe 1 arbre collé au camp (à gauche, à droite, au-dessus ou en dessous). Sans bûcheron, rien ne se fait.'},
+ ferme:{n:'Ferme',i:'🐄',k:'bld',d:'Pose jusqu’à 4 villageois dessus. Chaque fermier fait marcher 1 champ ou 1 enclos collé à la ferme (à gauche, à droite, au-dessus ou en dessous) : 4 au total. Sans fermier, rien ne pousse et les animaux ne produisent rien.'},
+ mine:{n:'Mine de fer',i:'⚒️',k:'bld',d:'Pose jusqu’à 4 villageois dessus. Chaque mineur creuse 1 gisement de fer collé à la mine : minerai de fer, et parfois de l’argent.'},
+ carriere:{n:'Mine de pierre',i:'🏗️',k:'bld',d:'Pose jusqu’à 4 villageois dessus. Chaque mineur taille 1 rocher collé à la mine de pierre. C’est la seule façon d’obtenir de la pierre (avec le marché).'},
+ gisement:{n:'Gisement de fer',i:'🟤',k:'loc',u:4,d:'Se trouve en expédition au bourg. Un villageois dessus (ou une mine de fer collée) en tire du minerai de fer, parfois de l’argent.'},
+ forge:{n:'Forge',i:'🔨',k:'bld',d:'Fond le minerai en lingots et fabrique outils, verrous et balles d’argent.'},
  minerai:{n:'Minerai de fer',i:'🟠',k:'res',d:'À fondre dans la forge avec du charbon.'},
  charbon:{n:'Charbon',i:'⚫',k:'res',d:'Combustible pour la forge. Vient de la mine, ou du bois brûlé sur un feu de camp.'},
  argent:{n:'Minerai d’argent',i:'⚪',k:'res',d:'Rare. La forge en tire des balles d’argent.'},
  lingot:{n:'Lingot de fer',i:'🔩',k:'res'},
- hache:{n:'Hache',i:'🪓',k:'tool',d:'Pose-la sur un villageois : il coupe le bois et explore la forêt presque 2 fois plus vite.'},
- pioche:{n:'Pioche',i:'⛏️',k:'tool',d:'Pose-la sur un villageois : il taille la pierre et creuse la mine presque 2 fois plus vite.'},
+ hache:{n:'Hache',i:'🪓',k:'tool',d:'Pose-la sur un villageois : il explore la forêt presque 2 fois plus vite.'},
+ pioche:{n:'Pioche',i:'⛏️',k:'tool',d:'Pose-la sur un villageois : il creuse un gisement de fer presque 2 fois plus vite.'},
  verrou:{n:'Verrou',i:'🔒',k:'tool',d:'Pose-le sur une maison : les attaques de loups échouent plus souvent.'},
  balle:{n:'Balle d’argent',i:'🥈',k:'tool',d:'Donne-la au Chasseur. Il pourra ensuite abattre un suspect en se posant dessus.'},
  piece:{n:'Pièce',i:'🪙',k:'coin',d:'Monnaie du marché. Garde-les en tas : touche le marché pour acheter.'},
@@ -271,13 +281,13 @@ const ROLES={
 };
 const NAMES=['Jeanne','Pierre','Gaspard','Mathilde','Hugues','Isabeau','Thibault','Margot','Guillaume','Aliénor','Bertrand','Clotilde','Enguerrand','Perrine','Ambroise','Blanche','Gauthier','Héloïse','Lucas','Agnès','Robin','Constance','Arnaud','Sibylle','Mahaut','Firmin','Ysabel','Colin','Bérangère','Tristan'];
 const MINE=[['minerai',52],['charbon',30],['argent',9],['pierre',9]];
-const FORET=[['lieu',4],['bois',22],['baie',18],['champignon',14],['viande',12],['arbre',8],['rocher',7],['buisson',5],['graine',6],['poule',4],['chevre',3]];
-const BOURG=[['pierre',18],['bois',14],['pain',12],['conserve',10],['graine',10],['voyageur',24],['bois',8],['poule',4],['lieu',5]];
+const FORET=[['bois',10],['baie',18],['champignon',14],['arbre',20],['rocher',7],['buisson',5],['graine',6],['poule',4],['chevre',3]];
+const BOURG=[['bois',14],['rocher',10],['graine',4],['pain',12],['conserve',10],['graine',10],['voyageur',24],['bois',8],['poule',4],['lieu',6],['gisement',6]];
 const MARAIS=[['herbe',30],['champignon',14],['viande',14],['charbon',12],['argent',6],['graine',8],['rien',14]];
-const RUINES=[['lingot',18],['argent',12],['pieces',20],['balle',7],['parchemin',12],['pierre',14],['rien',15]];
+const RUINES=[['lingot',18],['argent',12],['pieces',20],['balle',7],['parchemin',12],['rien',22]];
 const CIMET=[['indice',36],['pieces',14],['parchemin',10],['argent',8],['herbe',8],['rien',22]];
 const LIEUX=['marais','ruines','cimetiere'];
-const VAL={seau:1,ferme:0,herbe:2,parchemin:6,baie:1,pomme:1,champignon:1,viande:1,viandecuite:2,oeuf:1,lait:1,pain:2,conserve:2,bois:1,pierre:1,planche:2,graine:1,ble:1,peau:8,minerai:2,charbon:1,argent:4,lingot:4,hache:6,pioche:6,verrou:4,balle:5,poule:2,chevre:3};
+const VAL={compost:2,omelette:3,fromage:4,ragout:4,gateau:4,tourte:5,confiture:4,carriere:0,mine:0,gisement:0,camp:0,seau:1,ferme:0,herbe:2,parchemin:6,baie:1,pomme:1,champignon:1,viande:1,viandecuite:2,oeuf:1,lait:1,pain:2,conserve:2,bois:1,pierre:1,planche:2,graine:1,ble:1,peau:8,minerai:2,charbon:1,argent:4,lingot:4,hache:6,pioche:6,verrou:4,balle:5,poule:2,chevre:3};
 const SEA=[
  {n:'Printemps',i:'🌸',bg:'#1c2a1b',d:'Les champs poussent plus vite et les voyageurs sont plus nombreux.'},
  {n:'Été',i:'☀️',bg:'#262a17',d:'Les buissons donnent double récolte, mais la nourriture pourrit plus vite.'},
@@ -286,22 +296,23 @@ const SEA=[
 ];
 const seaIdx=()=>Math.floor((S.day-1)/5)%4;
 const winter=()=>seaIdx()===3;
-const FORET_H=[['bois',34],['viande',20],['champignon',4],['arbre',8],['rocher',10],['pierre',10],['chevre',2]];
-const FORET_A=[['lieu',4],['bois',18],['baie',10],['champignon',28],['viande',12],['pomme',12],['arbre',6],['rocher',6],['graine',8]];
+const FORET_H=[['bois',20],['champignon',4],['arbre',22],['rocher',18],['chevre',2]];
+const FORET_A=[['bois',8],['baie',10],['champignon',28],['pomme',12],['arbre',16],['rocher',6],['graine',8]];
 const loot=t=>{let s=t.reduce((a,b)=>a+b[1],0)*rnd();for(const [k,w] of t){if((s-=w)<0)return k}return t[0][0]};
 
 /* recettes : need = cartes exactes, multi = type répétable consommé un par un */
 const R=[
- {need:{worker:1,arbre:1},t:8,tool:'hache',l:'Coupe du bois',o:'Bois (parfois une pomme)',run(s){spawnNear(s,'bois');if(rnd()<(seaIdx()===2?.45:winter()?0:.2))spawnNear(s,'pomme');useLoc(s,'arbre')}},
+ {need:{worker:1,poule:1},t:6,l:'Abattage',o:'1 viande crue',run(s){take(s,'poule',1);spawnNear(s,'viande')}},
+ {need:{worker:1,chevre:1},t:8,l:'Abattage',o:'2 viandes crues',run(s){take(s,'chevre',1);spawnNear(s,'viande');spawnNear(s,'viande')}},
  {need:{worker:1,puits:1},t:8,gel:1,l:'Puisage',o:'Seau d’eau',run(s){spawnNear(s,'seau')}},
- {need:{worker:1,rocher:1},t:10,tool:'pioche',l:'Taille de pierre',o:'Pierre (parfois du minerai)',run(s){spawnNear(s,'pierre');if(rnd()<.15)spawnNear(s,'minerai');useLoc(s,'rocher')}},
+ {need:{worker:1,gisement:1},t:12,tool:'pioche',l:'Extraction',o:'Minerai de fer (parfois de l’argent)',run(s){spawnNear(s,'minerai');if(rnd()<.1)spawnNear(s,'argent');useLoc(s,'gisement')}},
  {need:{worker:1,buisson:1},t:6,gel:1,l:'Cueillette',o:'Baies',run(s){spawnNear(s,'baie');if(seaIdx()===1)spawnNear(s,'baie');useLoc(s,'buisson')}},
  {need:{worker:1,foret:1},t:14,tool:'hache',l:'Exploration',o:'Au hasard (change selon la saison)',run(s){gain(s,loot(winter()?FORET_H:seaIdx()===2?FORET_A:FORET))}},
- {need:{worker:1,bourg:1},t:20,l:'Expédition',o:'Au hasard, parfois un voyageur',run(s){gain(s,loot(BOURG))}},
+ {need:{worker:1,bourg:1},t:20,l:'Expédition',o:'Au hasard : voyageurs, nouveaux lieux, gisements de fer…',run(s){gain(s,loot(BOURG))}},
  {need:{worker:1,marais:1},t:22,l:'Traversée du marais',o:'Au hasard : herbes, gibier, tourbe… (risque 8 %)',run(s){voyage(s,MARAIS,.08,'s’est enlisé(e) dans le marais')}},
  {need:{worker:1,ruines:1},t:30,l:'Fouille des ruines',o:'Au hasard : lingots, argent, parchemins… (risque 12 %)',run(s){voyage(s,RUINES,.12,'a péri sous un éboulement dans les ruines')}},
  {need:{worker:1,cimetiere:1},t:20,l:'Veillée au cimetière',o:'Au hasard : indices sur les loups, pièces… (risque si des loups rôdent)',run(s){voyage(s,CIMET,0,'')}},
- {need:{scierie:1},multi:'bois',mm:2,t:8,l:'Sciage',o:'Planches (2 bois = 1 planche)',run(s){take(s,'bois',2);spawnNear(s,'planche')}},
+ {need:{worker:1,scierie:1},multi:'bois',mm:2,t:8,l:'Sciage',o:'Planches (2 bois = 1 planche)',run(s){take(s,'bois',2);spawnNear(s,'planche')}},
  {need:{worker:1,maison:1,pierre:2,bois:2},t:20,l:'Construction',o:'Scierie',run(s){take(s,'maison',1);take(s,'pierre',2);take(s,'bois',2);spawnNear(s,'scierie')}},
  {need:{worker:1,bois:3},t:12,l:'Construction',o:'Enclos',run(s){take(s,'bois',3);spawnNear(s,'enclos')}},
  {need:{worker:1,bois:2,pierre:1},t:12,l:'Construction',o:'Feu de camp',run(s){take(s,'bois',2);take(s,'pierre',1);spawnNear(s,'feu')}},
@@ -309,21 +320,29 @@ const R=[
  {need:{worker:1,maison:1,pierre:3},t:20,l:'Renforcement',o:'Maison en pierre',run(s){take(s,'maison',1);take(s,'pierre',3);spawnNear(s,'maisonp')}},
  {need:{worker:1,maison:1,planche:2},t:18,l:'Construction',o:'Entrepôt',run(s){take(s,'maison',1);take(s,'planche',2);spawnNear(s,'entrepot')}},
  {need:{worker:1,planche:1,bois:1},t:12,l:'Construction',o:'Champ',run(s){take(s,'planche',1);take(s,'bois',1);spawnNear(s,'champ')}},
+ {need:{worker:1,maison:1,bois:5},t:22,l:'Construction',o:'Camp de bûcherons',run(s){take(s,'maison',1);take(s,'bois',5);spawnNear(s,'camp')}},
  {need:{worker:1,maison:1,planche:2,bois:2},t:24,l:'Construction',o:'Ferme',run(s){take(s,'maison',1);take(s,'planche',2);take(s,'bois',2);spawnNear(s,'ferme')}},
  {need:{worker:1,planche:2,pierre:2},t:20,l:'Construction',o:'Tour de guet',run(s){take(s,'planche',2);take(s,'pierre',2);spawnNear(s,'tour')}},
- {need:{feu:1},multi:'viande',t:10,l:'Cuisson',o:'Viande cuite',run(s){take(s,'viande',1);spawnNear(s,'viandecuite')}},
- {need:{feu:1},multi:'ble',t:12,l:'Boulangerie',o:'Pain',run(s){take(s,'ble',1);spawnNear(s,'pain')}},
- {need:{worker:1,rocher:1,planche:2},t:20,l:'Construction',o:'Mine',run(s){take(s,'rocher',1);take(s,'planche',2);spawnNear(s,'mine')}},
- {need:{worker:1,mine:1},t:12,tool:'pioche',l:'Extraction',o:'Minerai de fer, charbon ou argent',run(s){spawnNear(s,loot(MINE))}},
+ {need:{worker:1,feu:1,oeuf:2},t:10,l:'Cuisine',o:'Omelette (4 repas)',run(s){take(s,'oeuf',2);spawnNear(s,'omelette')}},
+ {need:{worker:1,lait:2},t:14,l:'Cuisine',o:'Fromage (4 repas, se garde longtemps)',run(s){take(s,'lait',2);spawnNear(s,'fromage')}},
+ {need:{worker:1,feu:1,viande:1,champignon:1,seau:1},t:14,l:'Cuisine',o:'Ragoût (6 repas)',run(s){take(s,'viande',1);take(s,'champignon',1);take(s,'seau',1);spawnNear(s,'ragout')}},
+ {need:{worker:1,feu:1,ble:1,oeuf:1,lait:1},t:16,l:'Cuisine',o:'Gâteau (6 repas)',run(s){take(s,'ble',1);take(s,'oeuf',1);take(s,'lait',1);spawnNear(s,'gateau')}},
+ {need:{worker:1,feu:1,viande:1,ble:1,oeuf:1},t:16,l:'Cuisine',o:'Tourte (7 repas)',run(s){take(s,'viande',1);take(s,'ble',1);take(s,'oeuf',1);spawnNear(s,'tourte')}},
+ {need:{worker:1,feu:1,baie:3},t:12,l:'Cuisine',o:'Confiture (5 repas, ne pourrit jamais)',run(s){take(s,'baie',3);spawnNear(s,'confiture')}},
+ {need:{worker:1,feu:1},multi:'viande',t:10,l:'Cuisson',o:'Viande cuite',run(s){take(s,'viande',1);spawnNear(s,'viandecuite')}},
+ {need:{worker:1,feu:1},multi:'ble',t:12,l:'Boulangerie',o:'Pain',run(s){take(s,'ble',1);spawnNear(s,'pain')}},
+ {need:{worker:1,maison:1,pierre:3,bois:2},t:22,l:'Construction',o:'Mine de pierre',run(s){take(s,'maison',1);take(s,'pierre',3);take(s,'bois',2);spawnNear(s,'carriere')}},
+ {need:{worker:1,maison:1,pierre:2,planche:2},t:24,l:'Construction',o:'Mine de fer',run(s){take(s,'maison',1);take(s,'pierre',2);take(s,'planche',2);spawnNear(s,'mine')}},
  {need:{worker:1,pierre:3,bois:1},t:18,l:'Construction',o:'Forge',run(s){take(s,'pierre',3);take(s,'bois',1);spawnNear(s,'forge')}},
- {need:{feu:1},multi:'bois',t:10,l:'Charbonnage',o:'Charbon',run(s){take(s,'bois',1);spawnNear(s,'charbon')}},
- {need:{forge:1,minerai:1,charbon:1},t:15,l:'Fonte',o:'Lingot de fer',run(s){take(s,'minerai',1);take(s,'charbon',1);spawnNear(s,'lingot')}},
+ {need:{worker:1,feu:1},multi:'bois',t:10,l:'Charbonnage',o:'Charbon',run(s){take(s,'bois',1);spawnNear(s,'charbon')}},
+ {need:{worker:1,forge:1,minerai:1,charbon:1},t:15,l:'Fonte',o:'Lingot de fer',run(s){take(s,'minerai',1);take(s,'charbon',1);spawnNear(s,'lingot')}},
  {need:{worker:1,forge:1,lingot:1,bois:1},t:15,l:'Forgeage',o:'Hache',run(s){take(s,'lingot',1);take(s,'bois',1);spawnNear(s,'hache')}},
  {need:{worker:1,forge:1,lingot:1,planche:1},t:15,l:'Forgeage',o:'Pioche',run(s){take(s,'lingot',1);take(s,'planche',1);spawnNear(s,'pioche')}},
  {need:{worker:1,forge:1,lingot:1},t:12,l:'Forgeage',o:'2 verrous',run(s){take(s,'lingot',1);spawnNear(s,'verrou');spawnNear(s,'verrou')}},
  {need:{worker:1,forge:1,argent:1,charbon:1},t:18,l:'Forgeage',o:'2 balles d’argent',run(s){take(s,'argent',1);take(s,'charbon',1);spawnNear(s,'balle');spawnNear(s,'balle')}},
  {need:{worker:1,lingot:5,planche:6,pierre:6,peau:2},t:60,l:'Grand chantier',o:'Grande Palissade',run(s){take(s,'lingot',5);take(s,'planche',6);take(s,'pierre',6);take(s,'peau',2);spawnNear(s,'palissade')}},
- {need:{champ:1},multi:'graine',t:30,gel:1,l:'Culture',o:'2 blés, +1 par fermier d’une ferme voisine (parfois des graines)',run(s){take(s,'graine',1);const n=2+(seaIdx()===2?1:0)+farmBonus(s);for(let i=0;i<n;i++)spawnNear(s,'ble');if(rnd()<.35)spawnNear(s,'graine')}}
+ {need:{worker:1,pourri:3},t:10,l:'Compostage',o:'Compost',run(s){take(s,'pourri',3);spawnNear(s,'compost')}},
+ {need:{champ:1},multi:'graine',t:30,gel:1,l:'Culture',o:'2 blés (parfois des graines) — il faut un fermier dans une ferme collée',run(s){take(s,'graine',1);const ch=S.cards[s.cards[0]];let n=2+(seaIdx()===2?1:0);if(ch&&ch.fert>0){ch.fert--;n+=2;refresh(ch)}for(let i=0;i<n;i++)spawnNear(s,'ble');if(rnd()<.35)spawnNear(s,'graine')}}
 ];
 R.forEach((r,i)=>r.k='r'+i);
 
@@ -407,16 +426,32 @@ function sideBySide(a,b){if(!touching(a,b))return false;const A=rect(a),B=rect(b
  const ox=Math.min(A.x+A.w,B.x+B.w)-Math.max(A.x,B.x),oy=Math.min(A.y+A.h,B.y+B.h)-Math.max(A.y,B.y);return ox>CW*.4||oy>CH*.4}
 const rootT=s=>S.cards[s.cards[0]]?.type;
 // bonus de la ferme pour un champ : 1 blé de plus par fermier (4 max)
-function farmBonus(s){let b=0;for(const o of S.stacks){if(o===s||rootT(o)!=='ferme'||!sideBySide(s,o))continue;b=Math.max(b,Math.min(4,o.cards.filter(id=>isP(S.cards[id])).length))}return b}
+// un champ ne pousse que s'il a un fermier : 1 fermier = 1 champ (4 max), les champs avec des graines d'abord
+// 1 travailleur (posé sur le bâtiment) = 1 carte collée qui produit : ferme -> champs, camp de bûcherons -> arbres
+// bâtiment -> carte collée qu'il fait produire, nom du travailleur
+const JOBS={ferme:['champ','fermier'],camp:['arbre','bûcheron'],carriere:['rocher','mineur'],mine:['gisement','mineur']};
+const TJOB={champ:'fermier',enclos:'fermier',arbre:'bûcheron',rocher:'mineur',gisement:'mineur'};
+// 1 travailleur posé sur le bâtiment = 1 carte collée qui produit (4 max)
+function assignAll(){
+ const act=new Set();
+ for(const f of S.stacks){const j=JOBS[rootT(f)];if(!j)continue;const tt=j[0];let n=Math.min(4,f.cards.filter(id=>isP(S.cards[id])).length);if(!n)continue;
+  const farm=tt==='champ',ok=o=>farm?(rootT(o)==='champ'||rootT(o)==='enclos'):rootT(o)===tt;
+  const pref=farm?(o=>o.cards.length>1):(o=>o.cards.length===1);
+  const ch=S.stacks.filter(o=>ok(o)&&!act.has(o)&&!(drag&&drag.ds===o)&&sideBySide(f,o)&&(farm||o.cards.length===1)).sort((a,b)=>pref(b)-pref(a)||Math.hypot(a.x-f.x,a.y-f.y)-Math.hypot(b.x-f.x,b.y-f.y));
+  for(const c of ch){if(n<=0)break;act.add(c);n--}}
+ return act;
+}
 // automatisation : champ -> feu de camp, feu de camp / enclos -> entrepôt
 function autoRoute(s,type){
- const rt=rootT(s);let ok=null;
- if(rt==='arbre'&&type==='bois')ok=o=>rootT(o)==='scierie'&&o.cards.length<21&&o.cards.every(id=>['scierie','bois'].includes(S.cards[id].type));
- else if(rt==='champ'&&type==='ble')ok=o=>rootT(o)==='feu'&&o.cards.length<20&&o.cards.every(id=>['feu','ble'].includes(S.cards[id].type));
- else if(rt==='puits'&&type==='seau')ok=o=>rootT(o)==='entrepot'&&o.cards.length-1<10;
- else if((rt==='feu'||rt==='enclos')&&T[type].k==='food')ok=o=>rootT(o)==='entrepot'&&o.cards.length-1<10;
- if(!ok)return null;
- return S.stacks.find(o=>o!==s&&!(drag&&drag.ds===o)&&ok(o)&&touching(s,o))||null;
+ // tout ce qui est produit (forêt, bourg, arbre, champ, feu, puits, enclos, lieux…) va d'abord dans ce qui est collé :
+ // bois -> scierie, blé -> feu de camp, nourriture et eau -> entrepôt, sinon un tas de la même carte collé
+ const k=T[type].k,near=S.stacks.filter(o=>o!==s&&!(drag&&drag.ds===o)&&touching(s,o));
+ const only=(o,a)=>o.cards.every(id=>a.includes(S.cards[id].type));
+ return (type==='bois'&&near.find(o=>rootT(o)==='scierie'&&o.cards.length<21&&only(o,['scierie','bois','villageois'])))
+  ||(type==='ble'&&near.find(o=>rootT(o)==='feu'&&o.cards.length<20&&only(o,['feu','ble','villageois'])))
+  ||((k==='food'||k==='water')&&near.find(o=>rootT(o)==='entrepot'&&o.cards.length-1<10))
+  ||(PILE.includes(k)&&near.find(o=>o.cards.length<20&&only(o,[type])))
+  ||null;
 }
 function spawnNear(s,type,extra){if(S.st)S.st.made[type]=(S.st.made[type]||0)+1;
  const ar=autoRoute(s,type);if(ar){const c=mk(type,extra);ar.cards.push(c.id);return c}
@@ -448,6 +483,9 @@ function newGame(){
 /* ---------- Correspondance des piles ---------- */
 function match(s){
  const cs=s.cards.map(id=>S.cards[id]);
+ if(cs.length===1&&cs[0].type==='rocher'&&ACT.has(s))return{k:'carriere',t:11,l:'Taille',run(s){spawnNear(s,'pierre');useLoc(s,'rocher')}};
+ if(cs.length===1&&cs[0].type==='gisement'&&ACT.has(s))return{k:'minefer',t:13,l:'Extraction',run(s){spawnNear(s,'minerai');if(rnd()<.1)spawnNear(s,'argent');useLoc(s,'gisement')}};
+ if(cs.length===1&&cs[0].type==='arbre'&&ACT.has(s))return{k:'camp',t:10,l:'Bûcheronnage',run(s){spawnNear(s,'bois');if(rnd()<(seaIdx()===2?.3:winter()?0:.12))spawnNear(s,'pomme');useLoc(s,'arbre')}};
  if(cs.length<2)return null;
  if(cs.length===2&&isP(cs[0])&&isP(cs[1])){
   const a=cs[1],b=cs[0];
@@ -481,8 +519,10 @@ function fits(r,cnt){
 }
 
 /* ---------- Boucle ---------- */
+let ACT=new Set();
 function update(dt){
  S.t+=dt;
+ ACT=assignAll();
  if(S.t>=DAY*.82&&S.dusk!==S.day){S.dusk=S.day;const out=persons().filter(p=>{const st=stackOf(p.id);return!isH(S.cards[st?.cards[0]])}).length;const hn=Object.values(S.cards).filter(isH).length;if(hn)toast(`La nuit tombe : ${out?out+' villageois dehors. Rentre-les dans les maisons !':'tout le monde est à l’abri.'}`)}
  S.qt=(S.qt||0)+dt;if(S.qt>1){S.qt=0;checkQuests()}
  const work=.7+S.moral/100*.6;
@@ -490,6 +530,7 @@ function update(dt){
   if(!S.stacks.includes(s)||(drag&&drag.ds===s)){continue}
   let m=match(s);
   if(m&&m.gel&&winter())m={k:'gel',t:1e9,l:'Gelé ❄️',run(){}};
+  else if(m&&m.l==='Culture'&&!ACT.has(s))m={k:'nof',t:1e9,l:'Sans fermier',run(){}};
   if(!m){s.task=null;continue}
   if(!s.task||s.task.k!==m.k)s.task={k:m.k,p:0};
   const sb=m.l==='Culture'&&seaIdx()===0?1.5:1;
@@ -498,7 +539,7 @@ function update(dt){
  }
  // enclos
  for(const s of S.stacks.slice()){
-  if(S.cards[s.cards[0]]?.type!=='enclos')continue;
+  if(S.cards[s.cards[0]]?.type!=='enclos'||!ACT.has(s))continue;
   for(const id of s.cards){const c=S.cards[id];if(c.type!=='poule'&&c.type!=='chevre')continue;
    c.pt=(c.pt||0)+dt;const lim=(c.type==='poule'?25:35)*(winter()?2:1);if(c.pt>=lim){c.pt=0;spawnNear(s,c.type==='poule'?'oeuf':'lait')}}
  }
@@ -545,6 +586,7 @@ function cardHTML(c){
  else if(isH(c))sub=c.res&&S.cards[c.res]?S.cards[c.res].name:'Libre';
  else if(c.type==='bucher'&&S.mustBurn&&S.cards[S.accused])sub='⚖️ '+S.cards[S.accused].name;
  if(c.lock)bd+='<span>🔒</span>';
+ if(c.fert)bd+=`<span>♻️${c.fert}</span>`;
  return `<div class="h" style="--hd:${hd}">${esc(h)}</div><div class="i">${i}</div><div class="s">${esc(sub)}</div>${d.sp?'<div class="fr"><b></b></div>':''}${bd?`<div class="bd">${bd}</div>`:''}`;
 }
 function build(c){const el=document.createElement('div');el.className='c';el.dataset.id=c.id;el._h=cardHTML(c);el.innerHTML=el._h;el.classList.toggle('wolf',!!c.known);world.appendChild(el);els.set(c.id,el);return el}
@@ -564,14 +606,14 @@ function render(){
  S.stacks.forEach((s,si)=>{
   const dr=drag&&drag.ds===s;
   if(!dr){const h=CH+(s.cards.length-1)*OFF;s.x=Math.max(2,Math.min(W-CW-2,s.x));s.y=Math.max(2,Math.min(Math.max(2,H-h-2),s.y))}
-  {const rt=rootT(s);if(rt==='ferme'||rt==='champ'){const e0=els.get(s.cards[0]);const se=e0&&e0.querySelector('.s');
-   const t=rt==='ferme'?`${s.cards.length-1}/4 fermiers`:(b=>b?`+${b} blé`:'')(farmBonus(s));if(se&&se.textContent!==t)se.textContent=t}}
+  {const rt=rootT(s);if(JOBS[rt]||TJOB[rt]){const e0=els.get(s.cards[0]);const se=e0&&e0.querySelector('.s');
+   const t=JOBS[rt]?`${s.cards.length-1}/4 ${JOBS[rt][1]}s`:(rt==='champ'||rt==='enclos')?(ACT.has(s)?'✓ fermier':'sans fermier'):(s.cards.length===1&&ACT.has(s)?'✓ '+TJOB[rt]:'×'+S.cards[s.cards[0]].u);if(se&&se.textContent!==t)se.textContent=t}}
   if(S.cards[s.cards[0]]?.type==='entrepot'){const e0=els.get(s.cards[0]);const se=e0&&e0.querySelector('.s');const t=`${s.cards.length-1}/10`;if(se&&se.textContent!==t)se.textContent=t}
   s.cards.forEach((id,i)=>{const c=S.cards[id];const el=els.get(id)||build(c);
    const tf=`translate(${Math.round(s.x)}px,${Math.round(s.y+i*OFF)}px)`,zi=dr?3000+i:si*20+i;if(el._t!==tf){el._t=tf;el.style.transform=tf}if(el._z!==zi){el._z=zi;el.style.zIndex=zi}if(el._d!==dr){el._d=dr;el.classList.toggle('drag',dr)}
    if(c.fr!=null){const b=el.querySelector('.fr b');if(b){const p=c.fr/T[c.type].sp;b.style.width=p*100+'%';b.style.background=p<.25?'#c8402e':'#5d8f34'}}});
   let pb=pbs.get(s.id);
-  if(s.task){let m=match(s);if(m&&m.gel&&winter())m={l:'Gelé ❄️'};if(!pb){pb=document.createElement('div');pb.className='pb';pb.innerHTML='<b></b><span></span>';world.appendChild(pb);pbs.set(s.id,pb)}
+  if(s.task){let m=match(s);if(m&&m.gel&&winter())m={l:'Gelé ❄️'};else if(m&&m.l==='Culture'&&!ACT.has(s))m={l:'Sans fermier'};if(!pb){pb=document.createElement('div');pb.className='pb';pb.innerHTML='<b></b><span></span>';world.appendChild(pb);pbs.set(s.id,pb)}
    pb.style.width=CW+24+'px';pb.style.transform=`translate(${s.x-12}px,${s.y-18}px)`;pb.firstChild.style.width=Math.min(100,s.task.p*100)+'%';pb.lastChild.textContent=m?m.l+(m.need&&m.need.worker?((n=>n>1?' ×'+n:'')(s.cards.filter(id=>isP(S.cards[id])).length)):''):''}
   else if(pb){pb.remove();pbs.delete(s.id)}
  });
@@ -580,9 +622,9 @@ function render(){
  {const dt='Jour '+S.day+(LV()?'<small>★'+LV()+'</small>':'');const de=$('#day');if(de.dataset.t!==dt){de.dataset.t=dt;de.innerHTML=dt}}
  {const f=Math.min(1,S.t/DAY),tb=$('#tbar');tb.firstChild.style.width=f*100+'%';tb.firstChild.style.setProperty('--tw',tb.clientWidth+'px');const sn=$('#tsun');sn.style.left=`calc(${f*100}%)`;sn.classList.toggle('night',f>.8)}
  $('#cPop').textContent=ps.length;
- const food=Object.values(S.cards).reduce((a,c)=>a+(T[c.type].f||0),0),need=ps.length*(winter()?3:2)+Object.values(S.cards).filter(c=>T[c.type].k==='animal').length;
+ const food=Object.values(S.cards).reduce((a,c)=>a+(T[c.type].f||0),0),need=ps.length*(winter()?3:2);
  $('#cFood').textContent=food+'/'+need;$('#chFood').classList.toggle('bad',food<need);
- {const w=Object.values(S.cards).filter(c=>c.type==='seau').length;$('#cWat').textContent=w+'/'+ps.length;$('#chWat').classList.toggle('bad',w<ps.length)}
+ {const w=Object.values(S.cards).filter(c=>c.type==='seau').length;const wn=ps.length+Object.values(S.cards).filter(c=>T[c.type].k==='animal').length;$('#cWat').textContent=w+'/'+wn;$('#chWat').classList.toggle('bad',w<wn)}
  $('#cMor').textContent=Math.round(S.moral);$('#chMor').classList.toggle('bad',S.moral<25);$('#chMor').classList.toggle('good',S.moral>=75);
  $('#cCoin').textContent=coins().length;
  const se=SEA[seaIdx()],sl=5-((S.day-1)%5);$('#cSeaI').textContent=se.i;$('#cSea').textContent=`${sl} j`;$('#cSeaN').textContent=se.n;$('#chSea').title=`${se.n} : encore ${sl} jour${sl>1?'s':''}`;$('#chSea').classList.toggle('bad',seaIdx()===3);
@@ -687,6 +729,9 @@ async function drop(ds,p,trash){
   if(top.type==='verrou'&&(root.type==='maison'||root.type==='maisonp')){
    if(root.lock){toast('Cette maison a déjà un verrou.');nudge(ds,tgt);return}
    root.lock=true;removeCard(top.id);refresh(root);toast('La maison est verrouillée.');log('Une maison a reçu un verrou.');return}
+  if(top.type==='compost'&&root.type==='champ'){
+   if((root.fert||0)>=3){toast('Ce champ a déjà 3 compost d’avance.');nudge(ds,tgt);return}
+   root.fert=(root.fert||0)+1;removeCard(top.id);refresh(root);toast(`Champ enrichi : +2 blés ${root.fert>1?`aux ${root.fert} prochaines récoltes`:'à la prochaine récolte'}.`);return}
   if(top.type==='parchemin'&&isP(tTop)){
    removeCard(top.id);
    if(tTop.role==='loup'){tTop.known=true;tTop.innoc=false;toast(`Le parchemin brûle : ${tTop.name} est ${roleTxt(tTop)} !`);log(`Un parchemin a démasqué ${tTop.name} : ${roleTxt(tTop)}.`)}
@@ -713,9 +758,9 @@ async function drop(ds,p,trash){
   if(ok){S.deathPot=false;S.poison=tTop.id;toast('La potion agira cette nuit…');witchDone()}
   S.busy=false;return;
  }
- if(rootT(tgt)==='ferme'){
-  if(!ds.cards.every(id=>isP(S.cards[id]))){toast('Seuls des villageois peuvent travailler à la ferme.');nudge(ds,tgt);return}
-  const n=tgt.cards.length-1;if(n+ds.cards.length>4){toast(n>=4?'La ferme a déjà 4 fermiers.':`Il reste ${4-n} place${4-n>1?'s':''} à la ferme.`);nudge(ds,tgt);return}}
+ if(JOBS[rootT(tgt)]){const job={ferme:'à la ferme',camp:'au camp',carriere:'à la mine de pierre',mine:'à la mine de fer'}[rootT(tgt)];
+  if(!ds.cards.every(id=>isP(S.cards[id]))){toast(`Seuls des villageois peuvent travailler ${job}.`);nudge(ds,tgt);return}
+  const n=tgt.cards.length-1;if(n+ds.cards.length>4){toast(n>=4?`Il y a déjà 4 travailleurs ${job}.`:`Il reste ${4-n} place${4-n>1?'s':''} ${job}.`);nudge(ds,tgt);return}}
  if(S.cards[tgt.cards[0]]?.type==='entrepot'){const n=tgt.cards.length-1;
   if(n+ds.cards.length>10){toast(n>=10?'Entrepôt plein (10/10). Construis-en un autre.':`Pas assez de place : il reste ${10-n} place${10-n>1?'s':''} dans l’entrepôt.`);nudge(ds,tgt);return}}
  if(tgt.cards.length+ds.cards.length>22){nudge(ds,tgt);return}
@@ -872,10 +917,10 @@ async function night(){
   if(need>0){L.push(`💧 Il a manqué ${need} seau${need>1?'x':''} d’eau.`);moral(-10);
    for(const v of persons().sort(()=>rnd()-.5).slice(0,need)){if(rnd()<.5){L.push(`${v.name} est mort(e) de soif. C'était ${roleTxt(v)}.`);await kill(v,`${v.name} est mort(e) de soif.`);if(S.over)return}else{v.sick=S.day+2;L.push(`${v.name} a souffert de la soif : il ou elle tombe malade.`)}}}
   else L.push('Tout le monde a pu boire.')}
- // les animaux mangent ce qui reste
- {const an=Object.values(S.cards).filter(c=>T[c.type].k==='animal');let left=Object.values(S.cards).filter(c=>T[c.type].k==='food').sort((a,b)=>(a.fr??1e9)-(b.fr??1e9));let dead=0;
-  for(const a of an){if(left.length){removeCard(left.shift().id)}else{removeCard(a.id);dead++}}
-  if(an.length)L.push(dead?(dead>1?`🐔 ${dead} animaux sont morts de faim.`:'🐔 Un animal est mort de faim.'):(an.length>1?`Les ${an.length} animaux ont été nourris.`:'L’animal a été nourri.'))}
+ // chaque animal mange 1 blé et boit 1 seau (après les villageois)
+ {const an=Object.values(S.cards).filter(c=>T[c.type].k==='animal');let ble=Object.values(S.cards).filter(c=>c.type==='ble'),eau=Object.values(S.cards).filter(c=>c.type==='seau');let faim=0,soif=0;
+  for(const a of an){if(!ble.length){removeCard(a.id);faim++;continue}if(!eau.length){removeCard(a.id);soif++;continue}removeCard(ble.shift().id);removeCard(eau.shift().id)}
+  if(an.length){const d=faim+soif;L.push(d?`🐔 ${d} animal${d>1?'aux sont morts':' est mort'} (${[faim?faim+' sans blé':'',soif?soif+' sans eau':''].filter(Boolean).join(', ')}).`:(an.length>1?`Les ${an.length} animaux ont mangé leur blé et bu.`:'L’animal a mangé son blé et bu.'))}}
  // chauffage en hiver
  if(winter()){const ps2=persons();let nb=Math.ceil(ps2.length/2);const wood=Object.values(S.cards).filter(c=>c.type==='bois');
   for(const w of wood){if(nb<=0)break;removeCard(w.id);nb--}
@@ -996,8 +1041,11 @@ async function tax(){
 
 /* ---------- Fenêtres ---------- */
 let modalOpen=false;
+// le doigt qui ouvre une fenêtre ne doit pas « cliquer » dedans (achat fantôme au marché)
+let modalAt=0;
+$('#modal').addEventListener('click',e=>{if(performance.now()-modalAt<500){e.stopPropagation();e.preventDefault()}},true);
 function modal(title,html,btns){return new Promise(res=>{
- modalOpen=true;$('#mt').textContent=title;$('#mb').innerHTML=richText(html);$('#mbox').scrollTop=0;
+ modalAt=performance.now();modalOpen=true;$('#mt').textContent=title;$('#mb').innerHTML=richText(html);$('#mbox').scrollTop=0;
  const b=$('#mbtn');b.innerHTML='';
  btns.forEach(o=>{const e=document.createElement('button');e.textContent=o.t;if(o.c)e.className=o.c;e.onclick=()=>{$('#modal').classList.remove('on');modalOpen=false;res(o.v)};b.appendChild(e)});
  $('#modal').classList.add('on');
@@ -1019,6 +1067,7 @@ function info(c){
   if(d.f)h+=`<p>Nourrit : ${d.f} repas. Chaque habitant mange 2 repas par nuit.</p>`;
   if(c.fr!=null)h+=`<p>Pourrit dans ${Math.ceil(c.fr)} s (sauf sur un entrepôt).</p>`;
   if(c.lock)h+='<p>Verrouillée 🔒</p>';
+  if(c.fert)h+=`<p>Compost : +2 blés ${c.fert>1?`pour les ${c.fert} prochaines récoltes`:'à la prochaine récolte'}.</p>`;
   if(isH(c))h+=`<p>${c.res&&S.cards[c.res]?'Habitée par '+esc(S.cards[c.res].name)+'.':'Libre : pose un villageois dessus pour qu’il s’y installe.'}</p>`;
   if(c.u!=null)h+=`<p>Encore ${c.u} récolte${c.u>1?'s':''}.</p>`;
   if(!h)h='<p>Ressource. Consulte les recettes pour savoir à quoi elle sert.</p>';
@@ -1029,15 +1078,19 @@ const ic=k=>k==='worker'?art('villageois','🧑‍🌾','em'):art(k,T[k].i,'em')
 const nm=k=>k==='worker'?'Villageois':T[k].n;
 const part=(k,n)=>`${ic(k)} ${nm(k)}${n>1?' ×'+n:''}`;
 const CATS=['Tout','Récolte','Lieux','Matériaux','Construction','Nourriture','Forge','Actions'];
-const catOf=r=>({'Coupe du bois':'Récolte','Taille de pierre':'Récolte','Cueillette':'Récolte','Exploration':'Récolte','Expédition':'Récolte','Extraction':'Récolte','Puisage':'Récolte','Traversée du marais':'Lieux','Fouille des ruines':'Lieux','Veillée au cimetière':'Lieux','Sciage':'Matériaux','Charbonnage':'Matériaux','Fonte':'Matériaux','Cuisson':'Nourriture','Boulangerie':'Nourriture','Culture':'Nourriture','Forgeage':'Forge'})[r.l]||'Construction';
+const catOf=r=>({'Coupe du bois':'Récolte','Taille de pierre':'Récolte','Cueillette':'Récolte','Exploration':'Récolte','Expédition':'Récolte','Extraction':'Récolte','Puisage':'Récolte','Traversée du marais':'Lieux','Fouille des ruines':'Lieux','Veillée au cimetière':'Lieux','Sciage':'Matériaux','Charbonnage':'Matériaux','Fonte':'Matériaux','Cuisson':'Nourriture','Cuisine':'Nourriture','Abattage':'Nourriture','Boulangerie':'Nourriture','Culture':'Nourriture','Compostage':'Nourriture','Forgeage':'Forge'})[r.l]||'Construction';
 const outOf=r=>{const m=/spawnNear\(s,'(\w+)'\)/.exec(r.run.toString());if(m)return art(m[1],T[m[1]].i);const k=Object.keys(r.need).find(k=>k!=='worker');return art(k,T[k].i)};
 const ACTS=[
  ['📜','Parchemin ancien','📜 Parchemin posé sur un 🧑‍🌾 Villageois : révèle son camp'],
- ['🐄','Fermiers','🧑‍🌾 Villageois posés sur la 🐄 Ferme (4 max) : +1 blé par fermier pour chaque 🌻 Champ collé à la ferme'],
- ['🪚','Scierie','🪵 Bois posé sur la 🪚 Scierie : 2 bois = 1 planche, sans villageois'],
- ['🔁','Automatisation','Un 🌳 Arbre collé à la 🪚 Scierie y envoie son bois. Un 🌻 Champ collé à un 🏕️ Feu de camp y envoie son blé. Un 🏕️ Feu de camp ou un 🚧 Enclos collé à un 🏚️ Entrepôt y range sa nourriture'],
+ ['🏗️','Mineurs (pierre)','🧑‍🌾 Villageois posés sur la 🏗️ Mine de pierre (4 max) : chaque mineur taille 1 ⛰️ Rocher collé'],
+ ['⚒️','Mineurs (fer)','🧑‍🌾 Villageois posés sur la ⚒️ Mine de fer (4 max) : chaque mineur creuse 1 🟤 Gisement de fer collé'],
+ ['⛺','Bûcherons','🧑‍🌾 Villageois posés sur le ⛺ Camp de bûcherons (4 max) : chaque bûcheron coupe 1 🌳 Arbre collé au camp'],
+ ['🐄','Fermiers','🧑‍🌾 Villageois posés sur la 🐄 Ferme (4 max) : chaque fermier fait marcher 1 🌻 Champ ou 1 🚧 Enclos collé à la ferme (4 au total)'],
+ ['🪚','Scierie','🧑‍🌾 Villageois et 🪵 Bois posés sur la 🪚 Scierie : 2 bois = 1 planche'],
+ ['🔁','Automatisation','Tout ce qu’un lieu ou un bâtiment produit va dans la carte collée à lui : 🪵 bois → 🪚 Scierie, 🌾 blé → 🏕️ Feu de camp, nourriture et 🪣 eau → 🏚️ Entrepôt, sinon sur un tas de la même carte'],
+ ['♻️','Composter','3 🦠 Pourri + 1 villageois = 1 ♻️ Compost, à poser sur un 🌻 Champ : +2 blés à la prochaine récolte'],
  ['🤒','Soigner un malade','1 🪷 Herbe médicinale posée sur un villageois malade'],
- ['🗺️','Découvrir un lieu','Explorer la 🌲 Forêt ou le 🏘️ Bourg, ou acheter une Carte de la région au 🏪 Marché'],
+ ['🗺️','Découvrir un lieu','Expédition au 🏘️ Bourg, ou Carte de la région au 🏪 Marché'],
  ['🔮','Vision de la Voyante','🔮 Voyante posée sur un 🧑‍🌾 Villageois · 1 fois par jour'],
  ['🛡️','Protection du Salvateur','🛡️ Salvateur posé sur un 🧑‍🌾 Villageois · pour la nuit'],
  ['🧳','Accueillir un voyageur','Une nourriture posée sur le 🧳 Voyageur'],
@@ -1048,7 +1101,7 @@ const ACTS=[
  ['🔥','Bûcher','Un 🧑‍🌾 Villageois posé sur le 🔥 Bûcher'],
  ['🏪','Vendre','Ressource, nourriture, outil ou animal posé sur le 🏪 Marché'],
  ['🪙','Acheter','Touche le 🏪 Marché'],
- ['🥚','Œufs et lait','🐔 Poule ou 🐐 Chèvre posée sur un 🚧 Enclos'],
+ ['🥚','Œufs et lait','🐔 Poule ou 🐐 Chèvre posée sur un 🚧 Enclos collé à une 🐄 Ferme, avec un fermier'],
  ['🧪','Potion de mort','🧪 Sorcière posée sur un 🧑‍🌾 Villageois'],
  ['❄️','Chauffage (hiver)','Chaque nuit d’hiver : 1 🪵 Bois pour 2 habitants, pris automatiquement']
 ];
@@ -1079,10 +1132,10 @@ function help(menu){
 <p><b>Le prestige</b> : après la victoire, recommence avec un héritage permanent, mais un jeu plus dur à chaque étoile.${LV()?` Tu es au prestige ★${LV()}. Héritages : ${META.her.map(id=>HER.find(x=>x.id===id)?.n).filter(Boolean).join(', ')||'aucun'}.`:''}</p>
 <p>Tu peux activer ou désactiver les imprévus, l’impôt et la malédiction dans <b>Règles → Options</b>.</p>
 <p><b>Le collecteur du seigneur</b> passe au début de chaque saison : paie en pièces ou en nourriture, ou refuse (moral −20, impôt suivant plus lourd).</p>
-<p><b>Les imprévus</b> : incendies, voleurs, épidémies, tempêtes… et parfois une caravane généreuse. Les animaux mangent aussi (1 repas chacun), un entrepôt contient 10 cartes au maximum, et en hiver chaque habitant mange 3 repas.</p>
+<p><b>Les imprévus</b> : incendies, voleurs, épidémies, tempêtes… et parfois une caravane généreuse. Chaque animal mange 1 blé et boit 1 seau par nuit, un entrepôt contient 10 cartes au maximum, et en hiver chaque habitant mange 3 repas.</p>
 <p><b>La malédiction</b> : à la pleine lune, un villageois peut devenir loup en secret, même dans un petit village.</p>
 <p><b>Les grands bâtiments</b> (scierie, entrepôt, ferme) se construisent à partir d’une <b>maison</b>. Les planches se font à la <b>scierie</b>.</p>
-<p><b>Automatisation</b> : colle un arbre à une scierie et le bois y va tout seul ; colle un champ à un feu de camp et le blé y va tout seul ; colle un feu de camp ou un enclos à un entrepôt et la nourriture s’y range toute seule. Une <b>ferme</b> avec des fermiers augmente la récolte des champs qui la touchent.</p>
+<p><b>Automatisation</b> : tout ce qui est produit (forêt, bourg, arbre, champ, feu, puits, enclos, lieux…) va directement dans la carte <b>collée</b> à la source : le bois dans une scierie, le blé sur un feu de camp, la nourriture et l’eau dans un entrepôt, sinon sur un tas de la même carte. Les <b>champs</b> et les <b>enclos</b> ne marchent que s’ils touchent une <b>ferme</b> : 1 fermier = 1 champ ou 1 enclos, 4 au total. Le <b>camp de bûcherons</b> (arbres), la <b>mine de pierre</b> (rochers) et la <b>mine de fer</b> (gisements de fer) marchent pareil. Les arbres, rochers et gisements s’épuisent : ramène-en de la forêt. La <b>pierre</b> ne s’obtient qu’à la mine de pierre (ou au marché) : au départ, il faut se débrouiller avec la forêt, le bourg et le marché pour construire la première maison, la mine et le camp.</p>
 <p><b>L’eau</b> : chaque habitant boit 1 seau par nuit. Mets des villageois sur le ⛲ puits pour remplir des seaux. Le puits gèle en hiver : fais des réserves !</p>
 <p><b>Les saisons</b> durent 5 jours : 🌸 printemps, ☀️ été, 🍂 automne, ❄️ hiver. En hiver, les cultures gèlent et chaque nuit il faut <b>1 bois pour 2 habitants</b>, sinon le froid peut tuer.</p>
 <p><b>La peur</b> fait baisser le moral chaque nuit. Trop bas, les villageois s’enfuient.</p>
@@ -1166,8 +1219,8 @@ const SHOP=[
  {c:'Ferme',n:'1 poule',p:4,q:1,r:3,g:[['poule',1]],d:'Pond des œufs sur un enclos'},
  {c:'Ferme',n:'1 chèvre',p:6,q:1,r:3,g:[['chevre',1]],d:'Donne du lait sur un enclos'},
  {c:'Ferme',n:'2 herbes médicinales',p:5,q:1,r:2,g:[['herbe',2]],d:'Soignent les malades'},
- {c:'Outils',n:'1 hache',p:10,q:1,r:5,g:[['hache',1]],d:'Bois et forêt plus vite'},
- {c:'Outils',n:'1 pioche',p:10,q:1,r:5,g:[['pioche',1]],d:'Pierre et mine plus vite'},
+ {c:'Outils',n:'1 hache',p:10,q:1,r:5,g:[['hache',1]],d:'Explorer la forêt plus vite'},
+ {c:'Outils',n:'1 pioche',p:10,q:1,r:5,g:[['pioche',1]],d:'Creuser les gisements plus vite'},
  {c:'Outils',n:'1 verrou',p:7,q:1,r:3,g:[['verrou',1]],d:'Protège mieux une maison'},
  {c:'Spécial',n:'Annonce au crieur',p:8,q:1,r:3,g:[['voyageur',1]],d:'Un voyageur arrive tout de suite'},
  {c:'Spécial',n:'Carte de la région',p:12,q:1,r:5,g:[['lieu',1]],d:'Révèle un lieu pas encore découvert'},
