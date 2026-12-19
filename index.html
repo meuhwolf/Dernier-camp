@@ -274,7 +274,7 @@ const ROLES={
  sorciere:{n:'Sorcière',i:'🧪',d:'Une potion de vie (proposée quand les loups tuent) et une potion de mort (pose-la sur un villageois). Chaque potion ne sert qu’une fois par partie. Quand elle a utilisé les deux, elle redevient une simple villageoise.'},
  petite:{n:'Petite Fille',i:'👧',d:'Elle espionne les loups la nuit et rapporte des indices… au risque de se faire prendre.'},
  idiot:{n:'Idiot du village',i:'🃏',d:'Démasqué au bûcher, il a été épargné par le village. Il ne vote plus.'},
- cupidon:{n:'Cupidon',i:'💘',d:'À son arrivée, il lie deux amoureux. Si l’un meurt, l’autre meurt de chagrin.'},
+ cupidon:{n:'Cupidon',i:'💘',d:'À son arrivée, il lie deux amoureux. Ils se disent tout : si l’un est un loup, il est démasqué. Sur la même tâche, ils travaillent 30 % plus vite. Mais si l’un meurt, l’autre meurt de chagrin.'},
  ancien:{n:'Ancien',i:'👴',d:'Il résiste à la première attaque des loups. Mais si le village le brûle, tous les rôles perdent leurs pouvoirs.'},
  corbeau:{n:'Corbeau',i:'🪶',d:'Pose-le sur un villageois : celui-ci recevra 2 voix de plus au prochain vote du village. Une fois par jour.'},
  renard:{n:'Renard',i:'🦊',d:'Pose-le sur un villageois : il flaire cette personne et ses 2 voisins les plus proches, et sait si un loup s’y cache. S’il ne trouve rien, il perd son flair.'},
@@ -447,7 +447,7 @@ function assignAll(){
   if(!pile)continue;
   const tool=tt==='arbre'?'hache':'pioche';
   const v=ws.map(w=>(w.tool===tool?1.8:1)*(w.sick>=S.day?.5:1)).sort((a,b)=>b-a);
-  act.add(pile);SPD.set(pile,{n:ws.length,sp:(.7+S.moral/100*.6)*v.reduce((a,x,i)=>a+x*(i?.75:1),0)});
+  act.add(pile);SPD.set(pile,{n:ws.length,sp:(.7+S.moral/100*.6)*loveB(ws)*v.reduce((a,x,i)=>a+x*(i?.75:1),0)});
  }
  return act;
 }
@@ -472,7 +472,7 @@ function spawnNear(s,type,extra){if(S.st)S.st.made[type]=(S.st.made[type]||0)+1;
 function spawnAt(x,y,type,extra){const p=findSpot(x,y);const c=mk(type,extra);addStack([c.id],p.x,p.y);return c}
 function newName(){const used=persons().map(p=>p.name);const f=NAMES.filter(n=>!used.includes(n));return f.length?pick(f):pick(NAMES)+' '+(S.nid%90)}
 function log(m){S.log.unshift({d:S.day,m});S.log.length=Math.min(S.log.length,120)}
-let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),m.startsWith('⚠️')?5000:2800)}
 
 /* ---------- Nouvelle partie ---------- */
 function newGame(){
@@ -518,12 +518,13 @@ function match(s){
  return null;
 }
 // vitesse d'équipe : le meilleur travaille à 100 %, chaque aide ajoute 75 %
+function loveB(ws){return S.lovers&&S.lovers.every(id=>ws.some(w=>w.id===id))?1.3:1}
 function crew(s,m){
  const ws=s.cards.map(id=>S.cards[id]).filter(isP);
  if(!ws.length)return 1;
  const work=.7+S.moral/100*.6;
  const v=ws.map(w=>(m.tool&&w.tool===m.tool?1.8:1)*(w.sick>=S.day?.5:1)).sort((a,b)=>b-a);
- return work*v.reduce((a,x,i)=>a+x*(i?.75:1),0);
+ return work*loveB(ws)*v.reduce((a,x,i)=>a+x*(i?.75:1),0);
 }
 function fits(r,cnt){
  for(const k in r.need){if(k==='worker'){if(!(cnt.worker>=1&&cnt.worker<=4))return false}else if(cnt[k]!==r.need[k])return false}
@@ -558,7 +559,15 @@ function update(dt){
  }
  // pourriture
  const safe=new Set();for(const s of S.stacks){const ne=s.cards.filter(id=>S.cards[id].type==='entrepot').length;if(ne)s.cards.filter(id=>S.cards[id].type!=='entrepot').slice(0,10*ne).forEach(id=>safe.add(id))}
- for(const c of Object.values(S.cards)){if(c.fr==null||safe.has(c.id))continue;c.fr-=dt*(seaIdx()===1?1.3:winter()?.5:1);if(c.fr<=0){c.type='pourri';delete c.fr;refresh(c);const s=stackOf(c.id);if(s)s.task=null}}
+ let rotNow=0;
+ for(const c of Object.values(S.cards)){if(c.fr==null||safe.has(c.id))continue;c.fr-=dt*(seaIdx()===1?1.3:winter()?.5:1);if(c.fr<=0){c.type='pourri';delete c.fr;refresh(c);const s=stackOf(c.id);if(s)s.task=null;rotNow++}}
+ {const fd=Object.values(S.cards).filter(c=>T[c.type].k==='food');
+  // avertissement : toute la nourriture va pourrir bientôt
+  if(fd.length&&fd.every(c=>c.fr!=null&&!safe.has(c.id)&&c.fr<20)){if(!S.rotWarn){S.rotWarn=true;toast('⚠️ Ta nourriture va bientôt pourrir ! Range-la dans un entrepôt ou mange-la vite.');log('⚠️ Toute ta nourriture est sur le point de pourrir.')}}
+  else if(fd.length)S.rotWarn=false;
+  // tout a pourri
+  if(rotNow&&!fd.length){S.rotWarn=false;log('🤢 Toute ta nourriture a pourri !');
+   modal('Tout a pourri',`<p>🤢 Ta dernière nourriture vient de pourrir : il ne te reste <b>plus rien à manger</b> pour ce soir.</p><p>Trouve vite des baies, de la viande ou du pain, et pense à construire un <b>entrepôt</b> pour garder la nourriture au frais.</p><p>Le pourri peut servir au <b>compost</b>.</p>`,[{t:'Compris',v:1,c:'p'}])}}
  if(S.t>=DAY)night();
 }
 
@@ -807,6 +816,10 @@ async function lovers(cu){
  const b=await modal('Cupidon',`<p>Et le <b>second amoureux</b> ? S’ils meurent, ce sera ensemble.</p>`,ps.filter(p=>p.id!==a).map(p=>({t:p.name,v:p.id})));
  S.lovers=[a,b];const A=S.cards[a],B=S.cards[b];refresh(A);refresh(B);
  log(`Cupidon a lié ${A.name} et ${B.name} : s’ils meurent, ce sera ensemble.`);toast(`${A.name} 💘 ${B.name}`);
+ S.loveTold=true;const wl=[A,B].filter(p=>p.role==='loup');
+ if(wl.length===1){const w=wl[0],o=w===A?B:A;w.known=true;w.innoc=false;refresh(w);log(`💘 Rongé par l’amour, ${w.name} a avoué son terrible secret à ${o.name} : c’est ${roleTxt(w)} !`);
+  await modal('Un aveu',`<p>Rongé(e) par l’amour, <b>${esc(w.name)}</b> a avoué son secret à ${esc(o.name)} : c’est <b>${roleTxt(w)}</b> !</p><p>Mais attention : si tu l’envoies au bûcher, ${esc(o.name)} mourra de chagrin.</p>`,[{t:'Terrible…',v:1,c:'p'}])}
+ else if(!wl.length){A.innoc=B.innoc=true;refresh(A);refresh(B);log(`💘 ${A.name} et ${B.name} n’ont aucun secret l’un pour l’autre : aucun des deux n’est un loup.`)}
  S.busy=false;save();
 }
 const wname=p=>p.wt==='blanc'?'Loup Blanc':p.wt==='infect'?'Infect Père des Loups':'Loup-garou';
@@ -1341,6 +1354,9 @@ function start(data){
  let d=data&&data.cards?data:null;
  if(!d){try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){d=null}}
  if(d&&d.v===1&&d.cards){S=d;S.busy=false;if(!S.cam){S.stacks.forEach(s=>{s.x+=WW/2-200;s.y+=WH/2-280});S.cam={z:1,x:0,y:0};centerOn(WW/2,WH/2)}if(S.over){newGame()}
+  if(S.lovers&&!S.loveTold){S.loveTold=true;const [A,B]=S.lovers.map(id=>S.cards[id]);if(A&&B){const wl=[A,B].filter(p=>p.role==='loup');
+   if(wl.length===1){const w=wl[0],o=w===A?B:A;w.known=true;w.innoc=false;log(`💘 Rongé par l’amour, ${w.name} a avoué son terrible secret à ${o.name} : c’est ${roleTxt(w)} !`);setTimeout(()=>toast(`💘 ${w.name} a avoué : c’est un loup-garou !`),800)}
+   else if(!wl.length){A.innoc=B.innoc=true;log(`💘 ${A.name} et ${B.name} n’ont aucun secret l’un pour l’autre : aucun des deux n’est un loup.`);setTimeout(()=>toast(`💘 ${A.name} et ${B.name} sont innocents.`),800)}}}
   if(!S.st)S.st={made:{},sold:0,equip:0,wolves:0};if(!S.q)S.q={};if(S.q.fin)S.won=true;
   if(!S.lifePot&&!S.deathPot){const so=Object.values(S.cards).find(c=>isP(c)&&c.role==='sorciere');if(so)so.role='villageois'}
   if(!has('puits')){const b=S.stacks.find(s=>S.cards[s.cards[0]]?.type==='bourg')||{x:WW/2,y:WH/2};spawnAt(b.x,b.y+CH+20,'puits');const v=viewCenter();spawnAt(v.x,v.y,'seau');spawnAt(v.x,v.y,'seau')}
