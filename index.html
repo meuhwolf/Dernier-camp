@@ -320,7 +320,7 @@ const R=[
  {need:{worker:1,maison:1,pierre:3},t:20,l:'Renforcement',o:'Maison en pierre',run(s){take(s,'maison',1);take(s,'pierre',3);spawnNear(s,'maisonp')}},
  {need:{worker:1,maison:1,planche:2},t:18,l:'Construction',o:'Entrepôt',run(s){take(s,'maison',1);take(s,'planche',2);spawnNear(s,'entrepot')}},
  {need:{worker:1,planche:1,bois:1},t:12,l:'Construction',o:'Champ',run(s){take(s,'planche',1);take(s,'bois',1);spawnNear(s,'champ')}},
- {need:{worker:1,maison:1,bois:5},t:22,l:'Construction',o:'Camp de bûcherons',run(s){take(s,'maison',1);take(s,'bois',5);spawnNear(s,'camp')}},
+ {need:{worker:1,bois:4},t:18,l:'Construction',o:'Camp de bûcherons',run(s){take(s,'bois',4);spawnNear(s,'camp')}},
  {need:{worker:1,maison:1,planche:2,bois:2},t:24,l:'Construction',o:'Ferme',run(s){take(s,'maison',1);take(s,'planche',2);take(s,'bois',2);spawnNear(s,'ferme')}},
  {need:{worker:1,planche:2,pierre:2},t:20,l:'Construction',o:'Tour de guet',run(s){take(s,'planche',2);take(s,'pierre',2);spawnNear(s,'tour')}},
  {need:{worker:1,feu:1,oeuf:2},t:10,l:'Cuisine',o:'Omelette (4 repas)',run(s){take(s,'oeuf',2);spawnNear(s,'omelette')}},
@@ -797,7 +797,8 @@ function join(v){
  const sp=r!=='villageois'&&r!=='loup'&&r!=='idiot';
  const m=sp?`${name} rejoint le village : c'est ${['sorciere','voyante','petite'].includes(r)?'la ':['ancien'].includes(r)?'l’':'le '}${ROLES[r].n} !`:`${name} rejoint le village.`;
  toast(m);log(m);
- if(r==='cupidon')return lovers(c);}
+ if(r==='cupidon')return lovers(c);
+}
 async function lovers(cu){
  const ps=persons();if(ps.length<2)return;
  S.busy=true;
@@ -996,8 +997,7 @@ async function night(){
  if(S.poison!=null){const v=S.cards[S.poison];S.poison=null;if(v){L.push(`${v.name} a été retrouvé(e) empoisonné(e). C'était ${roleTxt(v)}.`);if(v.role==='loup')moral(10);await kill(v,`${v.name} est mort(e) empoisonné(e).`);if(S.over)return}}
  const needVote=killed.length&&persons().length;
  if(needVote){S.mustBurn=true;ensureBucher();L.push('🔥 Le village exige un coupable : quelqu\'un devra monter sur le bûcher avant la nuit.')}
- // matin
- S.day++;S.t=0;
+ // matin S.day++;S.t=0;
  if(S.sus)for(const k in S.sus){S.sus[k]*=.7;if(!S.cards[k])delete S.sus[k]}
  if((S.day-1)%5===0){const se=SEA[seaIdx()];L.unshift(`${se.i} ${se.n} commence. ${se.d}`)}
  else if((S.day-1)%5===4&&seaIdx()===2)L.push('❄️ L’hiver arrive demain soir : fais des réserves de bois et de nourriture !')
