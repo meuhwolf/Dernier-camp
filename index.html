@@ -191,6 +191,8 @@ img.em{height:1.35em;width:auto;vertical-align:-.32em;margin:0 1px}
 .si.out .pr{text-decoration:line-through}
 .si.no .pr{background:#4a3a4c;color:var(--mut)}
 #mbox .sh-tip{font-size:14px;color:var(--mut);margin-top:12px}
+#upd{position:fixed;top:calc(8px + env(safe-area-inset-top));left:10px;right:10px;z-index:9500;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:linear-gradient(180deg,#3a2a18f5,#24180ef5);border:1px solid #d9b25a;box-shadow:0 8px 24px #000c;font-weight:800;color:#f1dca6;max-width:560px;margin:0 auto}
+#upd button{min-height:40px;border-radius:12px;border:0;padding:0 14px;font-weight:800;background:linear-gradient(180deg,#ece0c4,#cdb98e);color:#1b141e;font:inherit;font-weight:800}
 #tut{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:8500;display:none;background:linear-gradient(180deg,#2b2030f5,#17111af5);border:1px solid var(--moon,#d9b25a);border-radius:16px;padding:14px 14px 12px;box-shadow:0 10px 30px #000c;color:var(--txt);max-width:560px;margin:0 auto}
 #tut.on{display:block;animation:tutin .3s}
 #modal.on~#tut{display:none}
@@ -227,7 +229,7 @@ img.em{height:1.35em;width:auto;vertical-align:-.32em;margin:0 1px}
 <script>
 {
 const GEN=window.__dcGen=(window.__dcGen||0)+1;
-const VER='1.0';
+const VER='1.1';
 const $=s=>document.querySelector(s);
 const board=$('#board');
 const rnd=Math.random,pick=a=>a[Math.floor(rnd()*a.length)];
@@ -1572,7 +1574,16 @@ function start(data){
  if(S.tut!=null)setTimeout(tutShow,400);
 }
 // installation sur le téléphone (seulement sur ton site, pas dans Claude)
-if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}
+// --- détection des mises à jour (jeu installé depuis GitHub) ---
+if(location.protocol==='https:'&&!/claude/.test(location.hostname)){
+ let told=false;
+ const checkUp=async()=>{if(told)return;try{const r=await fetch('index.html?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=/const VER='([^']+)'/.exec(t);
+  if(m&&m[1]!==VER){told=true;const b=document.createElement('div');b.id='upd';b.innerHTML=`<span>✨ Version ${esc(m[1])} disponible</span><button>Mettre à jour</button>`;document.body.appendChild(b);
+   b.querySelector('button').onclick=async()=>{try{save()}catch(_){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}location.replace(location.pathname+'?v='+Date.now())}}}catch(_){}};
+ setTimeout(checkUp,3000);setInterval(checkUp,5*60*1000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUp()});
+}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>

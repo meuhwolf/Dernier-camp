@@ -1,8 +1,8 @@
 // Dernier Camp — service worker : le jeu marche hors ligne.
 // Le jeu (index.html) est toujours repris d'Internet s'il y a du réseau,
-// donc une mise à jour sur GitHub arrive tout de suite.
+// (sans passer par le cache du navigateur), donc une mise à jour sur GitHub arrive tout de suite.
 // Les images sont gardées en mémoire après le premier chargement.
-const CACHE = 'dernier-camp-v1';
+const CACHE = 'dernier-camp-v2';
 const BASE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -24,7 +24,7 @@ self.addEventListener('fetch', e => {
   // la page du jeu : réseau d'abord, sinon la copie hors ligne
   if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
     e.respondWith(
-      fetch(req).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return r; })
+      fetch(url.origin + url.pathname, { cache: 'no-store' }).then(r => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); } return r; })
         .catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
     );
     return;
