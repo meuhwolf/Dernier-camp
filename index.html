@@ -245,6 +245,9 @@ const T={
  champignon:{n:'Champignon',i:'🍄',k:'food',f:1,sp:120},
  viande:{n:'Viande crue',i:'🥩',k:'food',f:1,sp:90,d:'S’obtient en posant un villageois sur une poule (1 viande) ou une chèvre (2 viandes). Cuis-la sur un feu de camp pour qu’elle nourrisse plus.'},
  viandecuite:{n:'Viande cuite',i:'🍖',k:'food',f:3,sp:220},
+ viandefumee:{n:'Viande fumée',i:'🥓',k:'food',f:2,d:'Fumée au fumoir : ne pourrit jamais. Parfaite pour l’hiver.'},
+ poisson:{n:'Poisson cru',i:'🐟',k:'food',f:1,sp:80,d:'Pêché à l’étang. Cuis-le sur un feu de camp pour qu’il nourrisse plus.'},
+ poissoncuit:{n:'Poisson grillé',i:'🍢',k:'food',f:3,sp:200},
  oeuf:{n:'Œuf',i:'🥚',k:'food',f:1,sp:200},
  lait:{n:'Lait',i:'🥛',k:'food',f:1,sp:130},
  pain:{n:'Pain',i:'🍞',k:'food',f:3,sp:260},
@@ -262,6 +265,7 @@ const T={
  planche:{n:'Planches',i:'🟫',k:'res'},
  graine:{n:'Graines',i:'🌱',k:'res',d:'À poser sur un champ.'},
  ble:{n:'Blé',i:'🌾',k:'res',d:'Cuis-le sur un feu de camp pour faire du pain.'},
+ etang:{n:'Étang',i:'🏞️',k:'loc',d:'Un villageois équipé d’une canne à pêche y attrape des poissons. Gèle en hiver.'},
  marais:{n:'Marais',i:'🐸',k:'loc',d:'Lieu dangereux. Herbes médicinales, gibier, tourbe et parfois de l’argent. Un villageois peut s’y enliser.'},
  ruines:{n:'Ruines du château',i:'🏯',k:'loc',d:'Lieu très dangereux. Lingots, argent, pièces, balles d’argent et parchemins. Les pièges et les éboulements peuvent tuer.'},
  cimetiere:{n:'Cimetière',i:'🪦',k:'loc',d:'Les morts parlent : on y trouve des indices sur les loups. Mais un loup peut y rôder.'},
@@ -288,12 +292,15 @@ const T={
  mine:{n:'Mine de fer',i:'⚒️',k:'bld',d:'Pose jusqu’à 4 villageois dessus, et colle-lui une pile de gisements de fer. Plus il y a de mineurs, plus ça va vite (une pioche aide). Donne du minerai de fer, parfois de l’argent.'},
  carriere:{n:'Mine de pierre',i:'🏗️',k:'bld',d:'Pose jusqu’à 4 villageois dessus, et colle-lui une pile de rochers. Plus il y a de mineurs, plus ça va vite (une pioche aide). C’est la seule façon d’obtenir de la pierre (avec le marché).'},
  gisement:{n:'Gisement de fer',i:'🟤',k:'loc',u:4,d:'Se trouve en expédition au bourg. Un villageois dessus (ou une mine de fer collée) en tire du minerai de fer, parfois de l’argent.'},
+ fumoir:{n:'Fumoir',i:'♨️',k:'bld',d:'Pose un villageois et de la viande dessus : il la fume. La viande fumée ne pourrit jamais.'},
  forge:{n:'Forge',i:'🔨',k:'bld',d:'Fond le minerai en lingots et fabrique outils, verrous et balles d’argent.'},
  minerai:{n:'Minerai de fer',i:'🟠',k:'res',d:'À fondre dans la forge avec du charbon.'},
  charbon:{n:'Charbon',i:'⚫',k:'res',d:'Combustible pour la forge. Vient de la mine, ou du bois brûlé sur un feu de camp.'},
  argent:{n:'Minerai d’argent',i:'⚪',k:'res',d:'Rare. La forge en tire des balles d’argent.'},
  lingot:{n:'Lingot de fer',i:'🔩',k:'res'},
  hache:{n:'Hache',i:'🪓',k:'tool',d:'Pose-la sur un villageois : il explore la forêt presque 2 fois plus vite.'},
+ canne:{n:'Canne à pêche',i:'🎣',k:'tool',d:'Pose-la sur un villageois, puis pose-le sur l’étang : il pêche des poissons.'},
+ arc:{n:'Arc',i:'🏹',k:'tool',d:'Pose-le sur un villageois, puis pose-le sur la forêt : au lieu d’explorer, il chasse le gibier (3 viandes quand ça marche).'},
  pioche:{n:'Pioche',i:'⛏️',k:'tool',d:'Pose-la sur un villageois : il creuse un gisement de fer presque 2 fois plus vite.'},
  verrou:{n:'Verrou',i:'🔒',k:'tool',d:'Pose-le sur une maison : les attaques de loups échouent plus souvent.'},
  balle:{n:'Balle d’argent',i:'🥈',k:'tool',d:'Donne-la au Chasseur. Il pourra ensuite abattre un suspect en se posant dessus.'},
@@ -326,8 +333,8 @@ const BOURG=[['bois',14],['rocher',10],['graine',4],['pain',12],['conserve',10],
 const MARAIS=[['herbe',30],['champignon',14],['viande',14],['charbon',12],['argent',6],['graine',8],['rien',14]];
 const RUINES=[['lingot',18],['argent',12],['pieces',20],['balle',7],['parchemin',12],['rien',22]];
 const CIMET=[['indice',36],['pieces',14],['parchemin',10],['argent',8],['herbe',8],['rien',22]];
-const LIEUX=['marais','ruines','cimetiere'];
-const VAL={compost:2,omelette:3,fromage:4,ragout:4,gateau:4,tourte:5,confiture:4,carriere:0,mine:0,gisement:0,camp:0,seau:1,ferme:0,herbe:2,parchemin:6,baie:1,pomme:1,champignon:1,viande:1,viandecuite:2,oeuf:1,lait:1,pain:2,conserve:2,bois:1,pierre:1,planche:2,graine:1,ble:1,peau:8,minerai:2,charbon:1,argent:4,lingot:4,hache:6,pioche:6,verrou:4,balle:5,poule:2,chevre:3};
+const LIEUX=['etang','marais','ruines','cimetiere'];
+const VAL={poisson:1,poissoncuit:2,viandefumee:2,canne:3,arc:4,fumoir:0,etang:0,compost:2,omelette:3,fromage:4,ragout:4,gateau:4,tourte:5,confiture:4,carriere:0,mine:0,gisement:0,camp:0,seau:1,ferme:0,herbe:2,parchemin:6,baie:1,pomme:1,champignon:1,viande:1,viandecuite:2,oeuf:1,lait:1,pain:2,conserve:2,bois:1,pierre:1,planche:2,graine:1,ble:1,peau:8,minerai:2,charbon:1,argent:4,lingot:4,hache:6,pioche:6,verrou:4,balle:5,poule:2,chevre:3};
 const SEA=[
  {n:'Printemps',i:'🌸',bg:'#1c2a1b',d:'Les champs poussent plus vite et les voyageurs sont plus nombreux.'},
  {n:'Été',i:'☀️',bg:'#262a17',d:'Les buissons donnent double récolte, mais la nourriture pourrit plus vite.'},
@@ -347,6 +354,13 @@ const R=[
  {need:{worker:1,puits:1},t:8,gel:1,l:'Puisage',o:'Seau d’eau',run(s){spawnNear(s,'seau')}},
  {need:{worker:1,gisement:1},t:12,tool:'pioche',l:'Extraction',o:'Minerai de fer (parfois de l’argent)',run(s){spawnNear(s,'minerai');if(rnd()<.1)spawnNear(s,'argent');useLoc(s,'gisement')}},
  {need:{worker:1,buisson:1},t:6,gel:1,l:'Cueillette',o:'Baies',run(s){spawnNear(s,'baie');if(seaIdx()===1)spawnNear(s,'baie');useLoc(s,'buisson')}},
+ {need:{worker:1,foret:1},req:'arc',t:16,l:'Chasse',o:'Gibier : 3 viandes crues (pas à tous les coups)',run(s){if(rnd()<(winter()?.45:.65)){for(let i=0;i<3;i++)spawnNear(s,'viande');toast('🏹 Belle chasse : 3 viandes !')}else toast('🏹 Le chasseur rentre bredouille.')}},
+ {need:{worker:1,etang:1},req:'canne',gel:true,t:12,l:'Pêche',o:'Poisson (parfois 2)',run(s){spawnNear(s,'poisson');if(rnd()<.3)spawnNear(s,'poisson')}},
+ {need:{worker:1,scierie:1,planche:2},t:10,l:'Fabrication',o:'Canne à pêche',run(s){take(s,'planche',2);spawnNear(s,'canne')}},
+ {need:{worker:1,scierie:1,planche:3},t:12,l:'Fabrication',o:'Arc',run(s){take(s,'planche',3);spawnNear(s,'arc')}},
+ {need:{worker:1,pierre:3,bois:2},t:16,l:'Construction',o:'Fumoir',run(s){take(s,'pierre',3);take(s,'bois',2);spawnNear(s,'fumoir')}},
+ {need:{worker:1,fumoir:1},multi:'viande',t:12,l:'Fumage',o:'Viande fumée (ne pourrit jamais)',run(s){take(s,'viande',1);spawnNear(s,'viandefumee')}},
+ {need:{worker:1,feu:1},multi:'poisson',t:8,l:'Cuisson',o:'Poisson grillé',run(s){take(s,'poisson',1);spawnNear(s,'poissoncuit')}},
  {need:{worker:1,foret:1},t:14,tool:'hache',l:'Exploration',o:'Au hasard (change selon la saison)',run(s){gain(s,loot(winter()?FORET_H:seaIdx()===2?FORET_A:FORET))}},
  {need:{worker:1,bourg:1},t:20,l:'Expédition',o:'Au hasard : voyageurs, nouveaux lieux, gisements de fer…',run(s){gain(s,loot(BOURG))}},
  {need:{worker:1,marais:1},t:22,l:'Traversée du marais',o:'Au hasard : herbes, gibier, tourbe… (risque 8 %)',run(s){voyage(s,MARAIS,.08,'s’est enlisé(e) dans le marais')}},
@@ -431,6 +445,11 @@ const hidRole=p=>p.role==='villageois'||p.role==='loup'||(p.role==='idiot'&&!p.r
 const isH=c=>c&&(c.type==='maison'||c.type==='maisonp');
 const homeOf=p=>Object.values(S.cards).find(c=>isH(c)&&(c.res===p.id||c.res2===p.id));
 const isLov=(a,b)=>!!(S.lovers&&a&&b&&a.id!==b.id&&S.lovers.includes(a.id)&&S.lovers.includes(b.id));
+const inHouse=p=>{const st=stackOf(p.id);return!!st&&isH(S.cards[st.cards[0]])};
+function autoHome(){const back=[];for(const p of persons()){if(inHouse(p))continue;const hm=homeOf(p);if(!hm)continue;const hs=stackOf(hm.id),s=stackOf(p.id);if(!hs||!s||hs===s)continue;
+  if(hs.cards.some(id=>!isH(S.cards[id])&&!isP(S.cards[id])))continue;
+  s.cards.splice(s.cards.indexOf(p.id),1);if(!s.cards.length)removeStack(s);else s.task=null;hs.cards.push(p.id);back.push(p.name)}
+ return back}
 function unhome(p){const hm=homeOf(p);if(!hm)return;if(hm.res===p.id){if(hm.res2!=null)hm.res=hm.res2;else delete hm.res}delete hm.res2;refresh(hm)}
 const resTxt=c=>[c.res,c.res2].map(id=>S.cards[id]).filter(Boolean).map(p=>p.name).join(' 💘 ');
 const persons=()=>Object.values(S.cards).filter(isP);
@@ -561,7 +580,7 @@ function match(s){
   return null;
  }
  const cnt={};for(const c of cs){const k=isP(c)?'worker':c.type;cnt[k]=(cnt[k]||0)+1}
- for(const r of R){if(fits(r,cnt))return r}
+ for(const r of R){if(fits(r,cnt)&&(!r.req||cs.some(c=>isP(c)&&c.tool===r.req)))return r}
  return null;
 }
 // vitesse d'équipe : le meilleur travaille à 100 %, chaque aide ajoute 75 %
@@ -584,7 +603,8 @@ let ACT=new Set();
 function update(dt){
  if(S.tut==null)S.t+=dt;
  ACT=assignAll();
- if(S.t>=DAY*.82&&S.dusk!==S.day){S.dusk=S.day;const out=persons().filter(p=>{const st=stackOf(p.id);return!isH(S.cards[st?.cards[0]])}).length;const hn=Object.values(S.cards).filter(isH).length;if(hn)toast(`La nuit tombe : ${out?out+' villageois dehors. Rentre-les dans les maisons !':'tout le monde est à l’abri.'}`)}
+ if(S.t>=DAY*.82&&S.dusk!==S.day){S.dusk=S.day;const hn=Object.values(S.cards).filter(isH).length;if(hn){const out=persons().filter(p=>!inHouse(p)),go=out.filter(p=>homeOf(p)).length,lost=out.length-go;
+  toast(`La nuit tombe : ${!out.length?'tout le monde est à l’abri.':(go?(go>1?go+' villageois rentreront chez eux':'1 villageois rentrera chez lui')+' à la nuit.':'')+(lost?` ${lost} n’${lost>1?'ont':'a'} pas de maison !`:'')}`)}}
  S.qt=(S.qt||0)+dt;if(S.qt>1){S.qt=0;checkQuests();newRecipes()}
  const work=.7+S.moral/100*.6;
  for(const s of S.stacks.slice()){
@@ -816,7 +836,7 @@ async function drop(ds,p,trash){
   if(top.type==='balle'&&isP(tTop)){
    if(tTop.role!=='chasseur'){toast('Seul le Chasseur sait se servir des balles d’argent.');nudge(ds,tgt);return}
    tTop.ammo=(tTop.ammo||0)+1;removeCard(top.id);refresh(tTop);toast(`Le Chasseur a ${tTop.ammo} balle${tTop.ammo>1?'s':''} d’argent.`);return}
-  if((top.type==='hache'||top.type==='pioche')&&isP(tTop)){
+  if(['hache','pioche','canne','arc'].includes(top.type)&&isP(tTop)){
    if(tTop.tool)spawnNear(tgt,tTop.tool);
    tTop.tool=top.type;S.st.equip++;removeCard(top.id);refresh(tTop);toast(`${tTop.name} s’équipe : ${T[top.type].n}.`);return}
   if(T[top.type].k==='tool'){toast(top.type==='verrou'?'Pose le verrou sur une maison.':'Pose cet outil sur un villageois.');nudge(ds,tgt);return}
@@ -987,6 +1007,7 @@ async function night(){
 }
 async function nightBody(){
  S.busy=true;S.hunterShot=false;
+ {const b=autoHome();if(b.length){log(`🏠 À la tombée de la nuit, ${b.join(', ')} ${b.length>1?'sont rentrés dans leurs maisons':'est rentré(e) à la maison'}.`);render();await new Promise(r=>setTimeout(r,500))}}
  const L=[];
  // bûcher obligatoire
  if(S.mustBurn){const ps=persons();if(ps.length){const ac=S.cards[S.accused];const v=ac&&isP(ac)?ac:pick(ps);
@@ -1077,6 +1098,16 @@ async function nightBody(){
  if(S.sus)for(const k in S.sus){S.sus[k]*=.7;if(!S.cards[k])delete S.sus[k]}
  if((S.day-1)%5===0){const se=SEA[seaIdx()];L.unshift(`${se.i} ${se.n} commence. ${se.d}`)}
  else if((S.day-1)%5===4&&seaIdx()===2)L.push('❄️ L’hiver arrive demain soir : fais des réserves de bois et de nourriture !')
+ if(seaIdx()<=1){let n=0;for(const c of Object.values(S.cards))if(c.type==='buisson'&&c.u<T.buisson.u){c.u++;refresh(c);n++}
+  const fo=S.stacks.find(st=>S.cards[st.cards[0]]?.type==='foret');
+  if(fo&&Object.values(S.cards).filter(c=>c.type==='buisson').length<4&&rnd()<.5){spawnNear(fo,'buisson');n++}
+  if(n)L.push('🌿 Les buissons repoussent avec la belle saison.')}
+ if(wolves().length&&rnd()<(winter()?.55:.4)){
+  const safeS=new Set(S.stacks.filter(st=>S.cards[st.cards[0]]?.type==='entrepot').flatMap(st=>st.cards));
+  const loot=Object.values(S.cards).filter(c=>T[c.type].k==='food'&&!safeS.has(c.id));
+  const k=Math.min(loot.length,1+Math.floor(rnd()*3));
+  if(k){for(let i=0;i<k;i++){const c=loot.splice(Math.floor(rnd()*loot.length),1)[0];removeCard(c.id)}
+   L.push(`🐾 Des traces de griffes près des réserves : ${k} carte${k>1?'s':''} de nourriture ${k>1?'ont':'a'} disparu. Ce qui est dans un entrepôt est à l’abri.`)}}
  if(wolves().length&&rnd()<.35){const n=rumor(.5);if(n)L.push(`Rumeur : on aurait vu ${n} dehors en pleine nuit. (Peut-être faux.)`)}
  for(const c of Object.values(S.cards))if(c.type==='tour'&&rnd()<.6){const n=rumor(.75);if(n)L.push(`Depuis la tour de guet, une silhouette a été aperçue près de chez ${n}.`)}
  if(needVote){const t=villageVote();const a=S.cards[S.accused];if(a)L.push(`⚖️ Le village a voté : ${t}. Il accuse ${a.name}. Tu peux suivre le vote… ou brûler quelqu’un d’autre.`)}
@@ -1165,7 +1196,7 @@ const ic=k=>k==='worker'?art('villageois','🧑‍🌾','em'):art(k,T[k].i,'em')
 const nm=k=>k==='worker'?'Villageois':T[k].n;
 const part=(k,n)=>`${ic(k)} ${nm(k)}${n>1?' ×'+n:''}`;
 const CATS=['Tout','Récolte','Lieux','Matériaux','Construction','Nourriture','Forge','Actions'];
-const catOf=r=>({'Coupe du bois':'Récolte','Taille de pierre':'Récolte','Cueillette':'Récolte','Exploration':'Récolte','Expédition':'Récolte','Extraction':'Récolte','Puisage':'Récolte','Traversée du marais':'Lieux','Fouille des ruines':'Lieux','Veillée au cimetière':'Lieux','Sciage':'Matériaux','Charbonnage':'Matériaux','Fonte':'Matériaux','Cuisson':'Nourriture','Cuisine':'Nourriture','Abattage':'Nourriture','Boulangerie':'Nourriture','Culture':'Nourriture','Compostage':'Nourriture','Forgeage':'Forge'})[r.l]||'Construction';
+const catOf=r=>({'Coupe du bois':'Récolte','Taille de pierre':'Récolte','Cueillette':'Récolte','Exploration':'Récolte','Expédition':'Récolte','Extraction':'Récolte','Puisage':'Récolte','Traversée du marais':'Lieux','Fouille des ruines':'Lieux','Veillée au cimetière':'Lieux','Sciage':'Matériaux','Charbonnage':'Matériaux','Fonte':'Matériaux','Cuisson':'Nourriture','Cuisine':'Nourriture','Abattage':'Nourriture','Boulangerie':'Nourriture','Culture':'Nourriture','Compostage':'Nourriture','Fumage':'Nourriture','Chasse':'Récolte','Pêche':'Récolte','Fabrication':'Forge','Forgeage':'Forge'})[r.l]||'Construction';
 const outOf=r=>{const m=/spawnNear\(s,'(\w+)'\)/.exec(r.run.toString());if(m)return art(m[1],T[m[1]].i);const k=Object.keys(r.need).find(k=>k!=='worker');return art(k,T[k].i)};
 const ACTS=[
  ['📜','Parchemin ancien','📜 Parchemin posé sur un 🧑‍🌾 Villageois : révèle son camp'],
@@ -1216,14 +1247,14 @@ function recipes(){
  const detail=it=>{
   if(it.a)return`<button class="rback">← Retour</button><div class="rdet"><div class="rpile one">${`<div class="mc"><div class="h">${esc(it.t)}</div><div class="i">${it.ico}</div><div class="s"></div></div>`}</div></div><h3>${esc(it.t)}</h3><p class="rtx">${richText(esc(it.a[2]))}</p>`;
   const r=it.r,ks=Object.keys(r.need).filter(k=>k!=='worker').sort((a,b)=>(T[a].k==='res'||T[a].k==='food')-(T[b].k==='res'||T[b].k==='food'));
-  const pile=[...ks.map(k=>mc(k,r.need[k],!it.known&&!seenK(k))),...(r.multi?[mc(r.multi,r.mm||1,!it.known&&!seenK(r.multi),'multi')]:[]),...(r.need.worker?[mc('worker',r.need.worker)]:[])];
+  const pile=[...ks.map(k=>mc(k,r.need[k],!it.known&&!seenK(k))),...(r.multi?[mc(r.multi,r.mm||1,!it.known&&!seenK(r.multi),'multi')]:[]),...(r.req?[mc(r.req,1)]:[]),...(r.need.worker?[mc('worker',r.need.worker)]:[])];
   const res=it.known?(it.ok?mc(it.ok,1,false,'res'):`<div class="mc res"><div class="h">${esc(r.l)}</div><div class="i">🎲</div><div class="s">au hasard</div></div>`):mc(null,0,true,'res');
   let tx;
   if(!it.known){const KN={res:'une ressource',food:'de la nourriture',loc:'un lieu',bld:'un bâtiment',tool:'un outil',animal:'un animal',water:'de l’eau',coin:'des pièces',person:'un habitant',visitor:'un visiteur',junk:'un déchet',special:'une carte spéciale'};
    const miss=[...ks,...(r.multi?[r.multi]:[])].filter(k=>!seenK(k));const hint=[...new Set(miss.map(k=>KN[T[k].k]||'une carte'))].join(' et ');
    tx=`<p class="rtx">🔒 Recette pas encore découverte. Tu as déjà trouvé <b>${it.found}/${it.tot}</b> de ses cartes.</p><p class="rtx">💡 Indice : il te manque ${hint}. Dès que tu l’auras trouvé, la recette se dévoilera.</p>`}
   else{const parts=Object.keys(r.need).map(k=>part(k,r.need[k]));if(r.multi)parts.push(part(r.multi,r.mm||1)+(r.mm>1?' (ou plus)':' (une ou plusieurs)'));
-   tx=`<p class="rtx">Empile ${parts.join(' + ')}.</p><p class="rtx">➜ <b>${esc(r.o)}</b> · ${r.t} s${r.tool?` · plus rapide avec ${part(r.tool,1)}`:''}${r.gel?' · gèle en hiver ❄️':''}</p>`}
+   tx=`<p class="rtx">Empile ${parts.join(' + ')}.</p>${r.req?`<p class="rtx">⚠️ Le villageois doit être équipé : ${part(r.req,1)}.</p>`:''}<p class="rtx">➜ <b>${esc(r.o)}</b> · ${r.t} s${r.tool?` · plus rapide avec ${part(r.tool,1)}`:''}${r.gel?' · gèle en hiver ❄️':''}</p>`}
   return`<button class="rback">← Retour</button><div class="rdet"><div class="rpile">${pile.join('')}</div><div class="rarr">➜</div><div class="rpile one">${res}</div></div><h3>${it.known?esc(r.l):'Recette inconnue'}</h3>${tx}`};
  const draw=()=>{
   $('#rtop').style.display=recOpen?'none':'';
@@ -1330,7 +1361,7 @@ function help(menu){
 <p><b>L’Idiot du village</b> se cache parmi les simples villageois. Envoyé au bûcher, il est démasqué et épargné : le bûcher compte comme fait, mais il ne votera plus.</p>
 <p>Touche <b>Rôles</b> en bas de l’écran pour lire le détail de chaque rôle et de chaque carte.</p>
 <p><b>Après chaque victime</b>, le village vote et accuse quelqu'un ⚖️ (les loups votent aussi, contre un innocent). À toi de suivre le vote ou non : ignorer le vote et brûler un innocent fait chuter le moral (−30), suivre le vote et se tromper fait moins mal (−15). Si personne n'est désigné avant la nuit, la foule brûle l'accusé.</p>
-<p><b>Une maison = un villageois.</b> Seuls les villageois <b>posés sur une maison quand la nuit tombe</b> sont protégés. Ceux qui travaillent encore dehors sont à la merci des loups.</p>
+<p><b>Une maison = un villageois.</b> Quand la nuit tombe, chaque villageois qui a <b>sa maison</b> y rentre tout seul et y est protégé. Ceux qui n’ont pas de maison restent dehors, à la merci des loups.</p>
 <p><b>Le marché 🏪</b> achète tes surplus contre des pièces. Touche-le pour acheter des lots de cartes.</p>
 <p><b>Les objectifs</b> donnent des récompenses. Le dernier libère Thiercelieux.</p>
 <p>La partie est perdue quand les loups sont aussi nombreux que les villageois.</p>`,menu?[...(S.won?[{t:'Prestige ★'+(LV()+1),v:'prest',c:'p'}]:[]),{t:'💬 Donner mon avis',v:'avis'},{t:'🎓 Tutoriel',v:'tuto'},{t:'Options',v:'opt'},{t:'Recommencer',v:'new',c:'d'},{t:'Fermer',v:1,c:'p'}]:[{t:'Commencer',v:1,c:'p'}]);
