@@ -193,6 +193,16 @@ img.em{height:1.35em;width:auto;vertical-align:-.32em;margin:0 1px}
 #mbox .sh-tip{font-size:14px;color:var(--mut);margin-top:12px}
 #upd{position:fixed;top:calc(8px + env(safe-area-inset-top));left:10px;right:10px;z-index:9500;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:linear-gradient(180deg,#3a2a18f5,#24180ef5);border:1px solid #d9b25a;box-shadow:0 8px 24px #000c;font-weight:800;color:#f1dca6;max-width:560px;margin:0 auto}
 #upd button{min-height:40px;border-radius:12px;border:0;padding:0 14px;font-weight:800;background:linear-gradient(180deg,#ece0c4,#cdb98e);color:#1b141e;font:inherit;font-weight:800}
+.rver{opacity:.6;font-size:.85em;margin:0 0 8px}
+.ress{background:#ffffff08;border:1px solid #d9b25a66;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.ress>b{display:block;color:#f1dca6;margin-bottom:4px;font-size:16px}.ress p{margin:6px 0;line-height:1.35}
+details.rg{border:1px solid #4a3a4c;border-radius:12px;margin:7px 0;background:#ffffff05;overflow:hidden}
+details.rg summary{list-style:none;cursor:pointer;padding:12px 12px;font-weight:800;font-size:16px;display:flex;align-items:center;gap:10px}
+details.rg summary::-webkit-details-marker{display:none}
+details.rg summary::after{content:'›';margin-left:auto;font-size:22px;color:var(--mut);transition:transform .2s}
+details.rg[open] summary::after{transform:rotate(90deg)}
+details.rg summary span{font-size:20px;width:26px;text-align:center}
+details.rg ul{margin:0;padding:0 14px 10px 30px}details.rg li{margin:6px 0;line-height:1.38}
 #tut{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:8500;display:none;background:linear-gradient(180deg,#2b2030f5,#17111af5);border:1px solid var(--moon,#d9b25a);border-radius:16px;padding:14px 14px 12px;box-shadow:0 10px 30px #000c;color:var(--txt);max-width:560px;margin:0 auto}
 #tut.on{display:block;animation:tutin .3s}
 #modal.on~#tut{display:none}
@@ -229,7 +239,7 @@ img.em{height:1.35em;width:auto;vertical-align:-.32em;margin:0 1px}
 <script>
 {
 const GEN=window.__dcGen=(window.__dcGen||0)+1;
-const VER='1.1';
+const VER='1.2';
 const $=s=>document.querySelector(s);
 const board=$('#board');
 const rnd=Math.random,pick=a=>a[Math.floor(rnd()*a.length)];
@@ -1357,29 +1367,71 @@ function feedback(){
  });
 }
 function help(menu){
- return modal('Dernier Camp',`<p style="opacity:.6;font-size:.85em">Version ${VER}</p><p>Tu guides les habitants de Thiercelieux. Fais glisser les cartes les unes sur les autres pour récolter, explorer et construire. Touche une carte pour la lire.</p>
-<p><b>Chaque journée dure 100 s.</b> Les 2 premières nuits, la faim et la soif rendent seulement malade. À la nuit, chaque habitant mange 2 repas. Sans nourriture, il meurt. Elle pourrit si elle n'est pas rangée dans un entrepôt.</p>
-<p><b>Les voyageurs</b> arrivent du bourg ou le matin. Nourris-les pour qu'ils restent… mais à partir de 4 habitants, des <b>loups-garous</b> se cachent parmi eux. Méfie-toi de l’<b>Infect Père des Loups</b>, qui transforme un villageois en loup, et du <b>Loup Blanc</b>, qui tue une nuit sur deux, même les autres loups.</p>
-<p><b>De nouveaux lieux</b> se découvrent en explorant ou au marché : le 🐸 Marais, les 🏯 Ruines du château et le 🪦 Cimetière. Ils rapportent gros, mais on peut y mourir.</p>
-<p><b>Travailler à plusieurs</b> : empile jusqu’à 4 villageois sur une même tâche. Chaque aide ajoute 75 % de vitesse.</p>
-<p><b>Le prestige</b> : après la victoire, recommence avec un héritage permanent, mais un jeu plus dur à chaque étoile.${LV()?` Tu es au prestige ★${LV()}. Héritages : ${META.her.map(id=>HER.find(x=>x.id===id)?.n).filter(Boolean).join(', ')||'aucun'}.`:''}</p>
-<p>Tu peux activer ou désactiver les imprévus, l’impôt et la malédiction dans <b>Règles → Options</b>.</p>
-<p><b>Le collecteur du seigneur</b> passe au début de chaque saison : paie en pièces ou en nourriture, ou refuse (moral −20, impôt suivant plus lourd).</p>
-<p><b>Les imprévus</b> : incendies, voleurs, épidémies, tempêtes… et parfois une caravane généreuse. Chaque animal mange 1 blé et boit 1 seau par nuit, un entrepôt contient 10 cartes au maximum, et en hiver chaque habitant mange 3 repas.</p>
-<p><b>La malédiction</b> : à la pleine lune, un villageois peut devenir loup en secret, même dans un petit village.</p>
-<p><b>Les grands bâtiments</b> (scierie, entrepôt, ferme) se construisent à partir d’une <b>maison</b>. Les planches se font à la <b>scierie</b>.</p>
-<p><b>Automatisation</b> : tout ce qui est produit (forêt, bourg, arbre, champ, feu, puits, enclos, lieux…) va directement dans la carte <b>collée</b> à la source : le bois dans une scierie, le blé sur un feu de camp, la nourriture et l’eau dans un entrepôt, sinon sur un tas de la même carte. Les <b>champs</b> et les <b>enclos</b> ne marchent que s’ils touchent une <b>ferme</b> : 1 fermier = 1 champ ou 1 enclos, 4 au total. Le <b>camp de bûcherons</b>, la <b>mine de pierre</b> et la <b>mine de fer</b> travaillent sur <b>une pile</b> d’arbres, de rochers ou de gisements collée : plus il y a de travailleurs, plus ça va vite. Les arbres, rochers et gisements s’épuisent : ramène-en de la forêt. La <b>pierre</b> ne s’obtient qu’à la mine de pierre (ou au marché) : au départ, il faut se débrouiller avec la forêt, le bourg et le marché pour construire la première maison, la mine et le camp.</p>
-<p><b>L’eau</b> : chaque habitant boit 1 seau par nuit. Mets des villageois sur le ⛲ puits pour remplir des seaux. Le puits gèle en hiver : fais des réserves !</p>
-<p><b>Les saisons</b> durent 5 jours : 🌸 printemps, ☀️ été, 🍂 automne, ❄️ hiver. En hiver, les cultures gèlent et chaque nuit il faut <b>1 bois pour 2 habitants</b>, sinon le froid peut tuer.</p>
-<p><b>La peur</b> fait baisser le moral chaque nuit. Trop bas, les villageois s’enfuient.</p>
-<p>Un loup a faim tous les 2 ou 3 jours. Les maisons, le Salvateur et le bétail peuvent détourner son attaque. À la <b>pleine lune</b> (tous les 6 jours), ils frappent à coup sûr.</p>
-<p><b>L’Idiot du village</b> se cache parmi les simples villageois. Envoyé au bûcher, il est démasqué et épargné : le bûcher compte comme fait, mais il ne votera plus.</p>
-<p>Touche <b>Rôles</b> en bas de l’écran pour lire le détail de chaque rôle et de chaque carte.</p>
-<p><b>Après chaque victime</b>, le village vote et accuse quelqu'un ⚖️ (les loups votent aussi, contre un innocent). À toi de suivre le vote ou non : ignorer le vote et brûler un innocent fait chuter le moral (−30), suivre le vote et se tromper fait moins mal (−15). Si personne n'est désigné avant la nuit, la foule brûle l'accusé.</p>
-<p><b>Une maison = un villageois.</b> Quand la nuit tombe, chaque villageois qui a <b>sa maison</b> y rentre tout seul et y est protégé. Ceux qui n’ont pas de maison restent dehors, à la merci des loups.</p>
-<p><b>Le marché 🏪</b> achète tes surplus contre des pièces. Touche-le pour acheter des lots de cartes.</p>
-<p><b>Les objectifs</b> donnent des récompenses. Le dernier libère Thiercelieux.</p>
-<p>La partie est perdue quand les loups sont aussi nombreux que les villageois.</p>`,menu?[...(S.won?[{t:'Prestige ★'+(LV()+1),v:'prest',c:'p'}]:[]),{t:'💬 Donner mon avis',v:'avis'},{t:'🎓 Tutoriel',v:'tuto'},{t:'Options',v:'opt'},{t:'Recommencer',v:'new',c:'d'},{t:'Fermer',v:1,c:'p'}]:[{t:'Commencer',v:1,c:'p'}]);
+ const sec=(ic,t,items,open)=>`<details class="rg"${open?' open':''}><summary><span>${ic}</span>${t}</summary><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></details>`;
+ const pr=modal('Dernier Camp',`<p class="rver">Version ${VER}</p>
+<div class="ress"><b>L’essentiel en 30 secondes</b>
+<p>🃏 <b>Empile les cartes</b> : pose un villageois sur une carte pour la faire travailler. Touche une carte pour la lire.</p>
+<p>🌙 <b>Chaque nuit</b>, chaque habitant mange <b>2 repas</b> et boit <b>1 seau</b>.</p>
+<p>🏠 <b>Une maison par villageois</b> : à la nuit, chacun rentre chez lui et y est à l’abri.</p>
+<p>🐺 <b>Des loups-garous</b> se cachent parmi les habitants. Après une victime, il faut envoyer quelqu’un au <b>bûcher</b>.</p>
+<p>🏆 <b>Accomplis les objectifs</b> pour libérer Thiercelieux.</p></div>
+${sec('🃏','Les bases',[
+ 'Une journée dure <b>100 s</b>. ⏸ met en pause, ×1 change la vitesse.',
+ 'Fais glisser une carte sur une autre pour les <b>empiler</b>. Avec un villageois dessus, la pile se met au travail (barre de progression).',
+ 'Jusqu’à <b>4 villageois</b> sur la même tâche : chaque aide ajoute 75 % de vitesse.',
+ 'Le menu <b>Recettes</b> montre toutes les piles possibles, <b>Rôles</b> explique chaque carte, <b>Objectifs</b> donne des récompenses.'])}
+${sec('🍖','Manger, boire, ne pas pourrir',[
+ 'Chaque nuit : <b>2 repas</b> par habitant (<b>3 en hiver</b>) et <b>1 seau d’eau</b>. Les compteurs en haut montrent réserve / besoin.',
+ 'Les <b>2 premières nuits</b>, la faim et la soif rendent seulement malade. Ensuite, on peut en mourir.',
+ 'La nourriture <b>pourrit</b> avec le temps, sauf dans un <b>entrepôt</b> (10 cartes max). Un message prévient avant.',
+ 'Cuire au <b>feu de camp</b> rend la viande, le poisson et le blé plus nourrissants. Le <b>fumoir</b> fait de la viande fumée qui ne pourrit jamais.',
+ 'L’<b>eau</b> vient du ⛲ puits (un villageois dessus). Il gèle en hiver : fais des réserves.',
+ '🐾 Tant qu’un loup est caché, il peut <b>voler de la nourriture</b> la nuit. Ce qui est dans un entrepôt est à l’abri.'])}
+${sec('🏠','Les maisons et la nuit',[
+ 'Pose un villageois sur une maison : elle devient <b>la sienne</b>.',
+ 'À la tombée de la nuit, chaque villageois qui a sa maison <b>y rentre tout seul</b> et y est protégé. Les autres restent dehors.',
+ 'Le matin, c’est toi qui les renvoies au travail.',
+ '💘 Les <b>amoureux</b> de Cupidon peuvent partager la même maison.'])}
+${sec('🐺','Les loups et le bûcher',[
+ 'Dès 4 habitants, des <b>loups-garous</b> se cachent parmi les voyageurs. Un loup a faim tous les 2 ou 3 jours, et à la <b>pleine lune</b> ils frappent à coup sûr.',
+ 'Après chaque victime, le village <b>vote</b> ⚖️ et il faut brûler quelqu’un avant la nuit. Suivre le vote et se tromper : moral −15. Ignorer le vote et brûler un innocent : −30.',
+ 'Pour trouver les loups : la <b>Voyante</b>, le <b>Renard</b>, le <b>parchemin</b>, le <b>cimetière</b>… Les cartes démasquées ou innocentées portent une marque.',
+ 'Si la flèche du <b>Chasseur</b> tue quelqu’un, pas besoin de bûcher ce jour-là.',
+ 'L’<b>Idiot du village</b> envoyé au bûcher est épargné, mais il ne vote plus.',
+ 'Méfie-toi de l’<b>Infect Père des Loups</b> (il transforme un villageois) et du <b>Loup Blanc</b> (il tue même les loups).',
+ 'La partie est perdue quand les loups sont aussi nombreux que les villageois.'])}
+${sec('🌲','Ressources et lieux',[
+ 'La <b>forêt</b> 🌲 donne bois, baies, arbres, rochers, animaux… Le <b>bourg</b> 🏘️ donne voyageurs, nourriture, gisements et <b>nouveaux lieux</b>.',
+ 'Lieux à découvrir : 🏞️ <b>étang</b> (pêche), 🐸 <b>marais</b>, 🏯 <b>ruines</b>, 🪦 <b>cimetière</b>. Ils rapportent gros, mais certains sont dangereux.',
+ 'Le <b>camp de bûcherons</b>, la <b>mine de pierre</b> et la <b>mine de fer</b> travaillent sur une pile d’arbres, de rochers ou de gisements <b>collée</b> à eux. Ces piles s’épuisent.',
+ 'La <b>pierre</b> vient de la mine de pierre (ou du marché), les <b>planches</b> de la scierie.',
+ 'Ce qui est produit va tout seul dans la carte <b>collée</b> : bois → scierie, blé → feu, nourriture et eau → entrepôt, sinon sur un tas pareil.',
+ 'Le <b>marché</b> 🏪 achète tes surplus et vend des lots de cartes.'])}
+${sec('🐄','La ferme et les animaux',[
+ 'Les <b>champs</b> et les <b>enclos</b> ne produisent que s’ils <b>touchent une ferme</b> : 1 fermier = 1 champ ou 1 enclos, 4 au total.',
+ 'Sur un enclos : 🐔 poule → œufs, 🐐 chèvre → lait, 🐑 mouton → laine.',
+ 'Chaque animal mange <b>1 blé</b> et boit <b>1 seau</b> par nuit, sinon il meurt.',
+ 'Un villageois posé sur un animal le transforme en <b>viande</b>.'])}
+${sec('🔨','Construire et fabriquer',[
+ 'Les grands bâtiments (scierie, entrepôt, ferme) se construisent <b>à partir d’une maison</b>.',
+ '🪡 <b>Rouet</b> : laine → fil, et 3 fils → <b>tenue d’hiver</b>.',
+ '🧥 La <b>tenue d’hiver</b> se pose sur un villageois : en hiver il mange 2 repas au lieu de 3 et n’a presque pas besoin de bois.',
+ 'Outils à poser sur un villageois : 🪓 hache, ⛏️ pioche (plus rapide), 🎣 canne à pêche (pêche à l’étang), 🏹 arc (chasse en forêt).'])}
+${sec('🌸','Les saisons',[
+ 'Chaque saison dure <b>5 jours</b> : 🌸 printemps, ☀️ été, 🍂 automne, ❄️ hiver.',
+ 'Au printemps et en été, les <b>buissons repoussent</b>. L’été, la nourriture pourrit plus vite. L’automne donne pommes, champignons et blé.',
+ '❄️ En <b>hiver</b>, les champs, buissons, puits et étang gèlent, on mange 3 repas, et il faut <b>1 bois pour 2 habitants</b> pour se chauffer, sinon le froid peut tuer.',
+ 'Le premier hiver est dur : le deuxième, prépare-le (viande fumée, tenues, bois, eau).'])}
+${sec('😊','Moral, impôt et imprévus',[
+ 'La <b>peur</b> fait baisser le moral chaque nuit. Trop bas, les villageois travaillent moins vite et finissent par s’enfuir.',
+ 'Le <b>collecteur du seigneur</b> passe au début de chaque saison : paie en pièces ou en nourriture, ou refuse (moral −20, impôt suivant plus lourd).',
+ '<b>Imprévus</b> : incendies, voleurs, épidémies, tempêtes… et parfois une caravane généreuse.',
+ '🌕 <b>Malédiction</b> : à la pleine lune, un villageois peut devenir loup en secret.',
+ 'Tout ça se règle dans <b>Règles → Options</b>.'])}
+${sec('⭐','Victoire et prestige',[
+ 'Le dernier objectif libère Thiercelieux.',
+ 'Après la victoire, le <b>prestige</b> fait recommencer avec un héritage permanent, mais un jeu plus dur à chaque étoile.'+(LV()?` Tu es au prestige ★${LV()}. Héritages : ${META.her.map(id=>HER.find(x=>x.id===id)?.n).filter(Boolean).join(', ')||'aucun'}.`:'')])}`,menu?[...(S.won?[{t:'Prestige ★'+(LV()+1),v:'prest',c:'p'}]:[]),{t:'💬 Donner mon avis',v:'avis'},{t:'🎓 Tutoriel',v:'tuto'},{t:'Options',v:'opt'},{t:'Recommencer',v:'new',c:'d'},{t:'Fermer',v:1,c:'p'}]:[{t:'Commencer',v:1,c:'p'}]);
+ $('#mbox').scrollTop=0;requestAnimationFrame(()=>$('#mbox').scrollTop=0);return pr;
 }
 $('#bPause').onclick=()=>{S.paused=!S.paused};
 $('#bSpeed').onclick=()=>{S.speed=S.speed===1?2:S.speed===2?3:1};
