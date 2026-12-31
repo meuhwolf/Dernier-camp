@@ -259,9 +259,24 @@ details.rg ul{margin:0;padding:0 14px 10px 30px}details.rg li{margin:6px 0;line-
 <div id="tut"><div id="tutx"></div><div id="tutb"></div></div>
 
 <script>
+/* Filet de sécurité : si le jeu plante au démarrage, on affiche l'erreur et une solution */
+(function(){var shown=false;function show(msg){if(shown)return;shown=true;
+ var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;background:#140f18;color:#f1e6cc;font:16px/1.45 system-ui,sans-serif;padding:24px;overflow:auto';
+ d.innerHTML='<h2 style="margin:0 0 10px">Oups, le jeu a planté 😢</h2><p>Envoie une capture de cet écran au créateur du jeu :</p><pre style="white-space:pre-wrap;background:#0006;padding:10px;border-radius:10px;font-size:13px">'+String(msg).replace(/</g,'&lt;')+'\n\n'+navigator.userAgent+'</pre><p>Si ça recommence à chaque fois, ta sauvegarde est peut-être abîmée :</p>';
+ var b1=document.createElement('button');b1.textContent='🔄 Recharger';b1.style.cssText='display:block;width:100%;min-height:48px;margin:8px 0;border-radius:12px;border:0;font-weight:800;font-size:16px';b1.onclick=function(){location.reload()};
+ var b2=document.createElement('button');b2.textContent='🧹 Recommencer une partie (garde les talents)';b2.style.cssText=b1.style.cssText+';background:#c33a36;color:#fff';
+ b2.onclick=function(){try{var v=localStorage.getItem('dernier-camp-v1');if(v)localStorage.setItem('dernier-camp-v1-abime',v);localStorage.removeItem('dernier-camp-v1')}catch(e){}location.reload()};
+ d.appendChild(b1);d.appendChild(b2);(document.body||document.documentElement).appendChild(d)}
+ window.__dcCrash=show;
+ window.addEventListener('error',function(e){if(!window.__dcOK)show((e.message||'Erreur')+(e.lineno?' (ligne '+e.lineno+')':''))});
+ window.addEventListener('unhandledrejection',function(e){if(!window.__dcOK)show('Promesse : '+(e.reason&&e.reason.message||e.reason))});
+ setTimeout(function(){if(!window.__dcOK)show('Le jeu ne s’est pas lancé (navigateur trop ancien ?)')},6000);
+})();
+</script>
+<script>
 {
 const GEN=window.__dcGen=(window.__dcGen||0)+1;
-const VER='1.30';
+const VER='1.32';
 const $=s=>document.querySelector(s);
 const board=$('#board');
 const rnd=Math.random,pick=a=>a[Math.floor(rnd()*a.length)];
@@ -326,7 +341,7 @@ const T={
  ferme:{n:'Ferme',i:'🐄',k:'bld',d:'Pose jusqu’à 4 villageois dessus. Chaque fermier fait marcher 1 champ ou 1 enclos collé à la ferme (à gauche, à droite, au-dessus ou en dessous) : 4 au total. Sans fermier, rien ne pousse et les animaux ne produisent rien.'},
  mine:{n:'Mine de fer',i:'⚒️',k:'bld',d:'Pose jusqu’à 4 villageois dessus, et colle-lui une pile de gisements de fer. Plus il y a de mineurs, plus ça va vite (une pioche aide). Donne du minerai de fer, parfois de l’argent.'},
  carriere:{n:'Mine de pierre',i:'🏗️',k:'bld',d:'Pose jusqu’à 4 villageois dessus, et colle-lui une pile de rochers. Plus il y a de mineurs, plus ça va vite (une pioche aide). C’est la seule façon d’obtenir de la pierre (avec le marché).'},
- gisement:{n:'Gisement de fer',i:'🟤',k:'loc',u:4,d:'Se trouve en expédition au bourg. Un villageois dessus (ou une mine de fer collée) en tire du minerai de fer, parfois de l’argent.'},
+ gisement:{n:'Gisement de fer',i:'🟤',k:'loc',u:4,d:'Se trouve en expédition au bourg. Colle-le (ou une pile de gisements) à une mine de fer avec des mineurs : ils en tirent du minerai de fer, parfois de l’argent. S’épuise.'},
  composteur:{n:'Composteur',i:'🗑️',k:'bld',d:'Pose les cartes pourries dessus. Toutes les 3 cartes pourries, il fabrique tout seul un compost au bout d’un moment. Plus lent qu’un villageois, mais gratuit.'},
  rouet:{n:'Rouet',i:'🪡',k:'bld',d:'Pose un villageois et de la laine dessus : il file la laine (1 laine = 1 fil). Avec 3 fils, il coud une tenue d’hiver.'},
  fumoir:{n:'Fumoir',i:'♨️',k:'bld',d:'Pose un villageois et de la viande dessus : il la fume. La viande fumée ne pourrit jamais.'},
@@ -341,7 +356,7 @@ const T={
  tenue:{n:'Tenue d’hiver',i:'🧥',k:'tool',d:'Pose-la sur un villageois : en hiver, il mange 2 repas au lieu de 3 et n’a presque pas besoin de bois pour se chauffer.'},
  canne:{n:'Canne à pêche',i:'🎣',k:'tool',d:'Pose-la sur un villageois, puis pose-le sur l’étang : il pêche des poissons.'},
  arc:{n:'Arc',i:'🏹',k:'tool',d:'Pose-le sur un villageois, puis pose-le sur la forêt : au lieu d’explorer, il chasse le gibier (3 viandes quand ça marche).'},
- pioche:{n:'Pioche',i:'⛏️',k:'tool',d:'Pose-la sur un villageois : il creuse un gisement de fer presque 2 fois plus vite.'},
+ pioche:{n:'Pioche',i:'⛏️',k:'tool',d:'Pose-la sur un villageois : dans une mine de pierre ou de fer, il travaille plus vite.'},
  verrou:{n:'Verrou',i:'🔒',k:'tool',d:'Pose-le sur une maison : les attaques de loups échouent plus souvent.'},
  balle:{n:'Balle d’argent',i:'🥈',k:'tool',d:'Donne-la au Chasseur. Il pourra ensuite abattre un suspect en se posant dessus.'},
  bourse:{n:'Porte-monnaie',i:'👛',k:'special',d:'Pose tes pièces dessus pour les ranger. Les achats, l’impôt et les ventes passent tout seuls par le porte-monnaie, et les voleurs ne peuvent pas y toucher.'},
@@ -393,7 +408,6 @@ const R=[
  {need:{worker:1,poule:1},t:6,l:'Abattage',o:'1 viande crue',run(s){take(s,'poule',1);spawnNear(s,'viande')}},
  {need:{worker:1,chevre:1},t:8,l:'Abattage',o:'2 viandes crues',run(s){take(s,'chevre',1);spawnNear(s,'viande');spawnNear(s,'viande')}},
  {need:{worker:1,puits:1},t:8,gel:1,l:'Puisage',o:'Seau d’eau (le puits se vide, il se remplit un peu chaque matin)',can:cs=>{const p=cs.find(c=>c.type==='puits');return p&&(p.water??WMAX())>0},run(s){const p=s.cards.map(id=>S.cards[id]).find(c=>c.type==='puits');p.water=(p.water??WMAX())-1;refresh(p);spawnNear(s,'seau');if(p.water<=0)toast('⛲ Le puits est à sec pour aujourd’hui.')}},
- {need:{worker:1,gisement:1},t:12,tool:'pioche',l:'Extraction',o:'Minerai de fer (parfois de l’argent)',run(s){spawnNear(s,'minerai');if(rnd()<.1)spawnNear(s,'argent');useLoc(s,'gisement')}},
  {need:{worker:1,buisson:1},t:6,gel:1,l:'Cueillette',o:'Baies',run(s){spawnNear(s,'baie');if(seaIdx()===1)spawnNear(s,'baie');useLoc(s,'buisson')}},
  {need:{worker:1,foret:1},req:'arc',t:16,l:'Chasse',o:'Gibier : 3 viandes crues (pas à tous les coups)',run(s){if(rnd()<(winter()?.45:.65)){for(let i=0;i<3;i++)spawnNear(s,'viande');toast('🏹 Belle chasse : 3 viandes !')}else toast('🏹 Le chasseur rentre bredouille.')}},
  {need:{worker:1,etang:1},req:'canne',gel:true,t:18,l:'Pêche',o:'Poisson (l’étang se vide, il se repeuple un peu chaque matin)',can:cs=>{const e=cs.find(c=>c.type==='etang');return e&&(e.fish??FMAX())>0},run(s){const e=s.cards.map(id=>S.cards[id]).find(c=>c.type==='etang');e.fish=(e.fish??FMAX())-1;refresh(e);spawnNear(s,'poisson');if(e.fish<=0)toast('🎣 L’étang est vide pour aujourd’hui.')}},
@@ -873,7 +887,7 @@ function render(){
  $('#bSpeed').textContent='×'+S.speed;
 }
 let last=performance.now(),saveT=0;
-function loop(now){if(GEN!==window.__dcGen)return;const dt=Math.min(.1,(now-last)/1000);last=now;
+function loop(now){if(GEN!==window.__dcGen)return;window.__dcOK=true;const dt=Math.min(.1,(now-last)/1000);last=now;
  if(S&&!S.busy&&!S.paused&&!S.over&&!modalOpen){update(dt*S.speed);saveT+=dt;if(saveT>5){saveT=0;save()}}
  if(S)render();requestAnimationFrame(loop)}
 
@@ -1678,7 +1692,7 @@ const SHOP=[
  {c:'Ferme',n:'1 mouton',p:6,q:1,r:3,g:[['mouton',1]],d:'Donne de la laine sur un enclos'},
  {c:'Ferme',n:'2 herbes médicinales',p:5,q:1,r:2,g:[['herbe',2]],d:'Soignent les malades'},
  {c:'Outils',n:'1 hache',p:10,q:1,r:5,g:[['hache',1]],d:'Explorer la forêt plus vite'},
- {c:'Outils',n:'1 pioche',p:10,q:1,r:5,g:[['pioche',1]],d:'Creuser les gisements plus vite'},
+ {c:'Outils',n:'1 pioche',p:10,q:1,r:5,g:[['pioche',1]],d:'Les mineurs travaillent plus vite'},
  {c:'Outils',n:'1 verrou',p:7,q:1,r:3,g:[['verrou',1]],d:'Protège mieux une maison'},
  {c:'Spécial',n:'Annonce au crieur',p:8,q:1,r:3,g:[['voyageur',1]],d:'Un voyageur arrive tout de suite'},
  {c:'Spécial',n:'Carte de la région',p:12,q:1,r:5,g:[['lieu',1]],d:'Révèle un lieu pas encore découvert'},
