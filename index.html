@@ -276,7 +276,7 @@ details.rg ul{margin:0;padding:0 14px 10px 30px}details.rg li{margin:6px 0;line-
 <script>
 {
 const GEN=window.__dcGen=(window.__dcGen||0)+1;
-const VER='1.32';
+const VER='1.33';
 const $=s=>document.querySelector(s);
 const board=$('#board');
 const rnd=Math.random,pick=a=>a[Math.floor(rnd()*a.length)];
@@ -1793,7 +1793,7 @@ function start(data){
  for(const k in T)art(k,'');for(const r in ROLES)art('role-'+r,'');['role-infect','role-loupblanc'].forEach(k=>art(k,''));
  let d=data&&data.cards?data:null;
  if(!d){try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){d=null}}
- if(d&&d.v===1&&d.cards){S=d;S.busy=false;if(!S.cam){S.stacks.forEach(s=>{s.x+=WW/2-200;s.y+=WH/2-280});S.cam={z:1,x:0,y:0};centerOn(WW/2,WH/2)}if(S.over){newGame()}
+ if(d&&d.v===1&&d.cards){try{S=d;S.busy=false;if(!S.cam){S.stacks.forEach(s=>{s.x+=WW/2-200;s.y+=WH/2-280});S.cam={z:1,x:0,y:0};centerOn(WW/2,WH/2)}if(S.over){newGame()}
   if(S.lovers&&!S.loveTold){S.loveTold=true;const [A,B]=S.lovers.map(id=>S.cards[id]);if(A&&B){const wl=[A,B].filter(p=>p.role==='loup');
    if(wl.length===1){const w=wl[0],o=w===A?B:A;w.known=true;w.innoc=false;log(`💘 Rongé par l’amour, ${w.name} a avoué son terrible secret à ${o.name} : c’est ${roleTxt(w)} !`);setTimeout(()=>toast(`💘 ${w.name} a avoué : c’est un loup-garou !`),800)}
    else if(!wl.length){A.innoc=B.innoc=true;log(`💘 ${A.name} et ${B.name} n’ont aucun secret l’un pour l’autre : aucun des deux n’est un loup.`);setTimeout(()=>toast(`💘 ${A.name} et ${B.name} sont innocents.`),800)}}}
@@ -1807,6 +1807,10 @@ function start(data){
    if(!r.res&&ps.length)r.res=ps[0];
    const keep=ps.length===2&&isLov(S.cards[ps[0]],S.cards[ps[1]]);if(keep)r.res2=ps.find(id=>id!==r.res);
    for(const id of ps.slice(keep?2:1)){s.cards.splice(s.cards.indexOf(id),1);const q=findSpot(s.x+CW+10,s.y);addStack([id],q.x,q.y)}}
+  render();
+ }catch(e){console.error(e);try{localStorage.setItem(KEY+'-abime',JSON.stringify(d))}catch(_){}
+  try{for(const el of els.values())el.remove();els.clear()}catch(_){}
+  newGame();setTimeout(()=>toast('Ta sauvegarde venait d’une ancienne version : une nouvelle partie a été lancée.'),900)}
  }
  else newGame();
  requestAnimationFrame(loop);
